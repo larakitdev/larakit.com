@@ -71,9 +71,14 @@ function Header({ version, user }: { version: string; user: SharedProps['user'] 
                     </a>
                 </nav>
                 <div className="flex-1" />
-                <span className="rounded border border-[#2a4a3a] px-2 py-1 font-mono text-xs text-mint">
-                    v{version}
-                </span>
+                {version && (
+                    <a
+                        href={`${github}/releases`}
+                        className="rounded border border-[#2a4a3a] px-2 py-1 font-mono text-xs text-mint hover:border-mint"
+                    >
+                        v{version}
+                    </a>
+                )}
                 <a href={github} className="text-[15px] font-medium hover:text-mint">
                     GitHub ↗
                 </a>

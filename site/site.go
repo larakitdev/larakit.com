@@ -3,6 +3,7 @@ package site
 
 import (
 	"context"
+	"strings"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -48,4 +49,15 @@ func FooterLinks(ctx context.Context) ([]FooterLink, error) {
 		links[i] = FooterLink{Title: p.Title, Href: "/" + p.Slug}
 	}
 	return links, nil
+}
+
+// Version is the newest released version of Larakit, such as "0.2.0". It
+// comes from the tags the docs are read from, so a new release shows up with
+// its docs. It is "" before the first sync.
+func Version(ctx context.Context) (string, error) {
+	e, err := model.Query[models.DocEdition]().Where("ref", "<>", "main").OrderBy("position").First(ctx)
+	if db.IsNotFound(err) {
+		return "", nil
+	}
+	return strings.TrimPrefix(e.Ref, "v"), err
 }

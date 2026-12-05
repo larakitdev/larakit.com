@@ -82,13 +82,17 @@ func share(r *web.Request) (inertia.Props, error) {
 	if err != nil {
 		return nil, err
 	}
+	version, err := site.Version(r)
+	if err != nil {
+		return nil, err
+	}
 	var user any
 	if u := models.CurrentUser(r); u != nil {
 		user = inertia.Props{"name": u.Name, "login": u.Login(), "avatar": u.Avatar, "isAdmin": u.IsAdmin}
 	}
 	return inertia.Props{
 		"name":    config.From(r).App.Name,
-		"version": "0.2.0",
+		"version": version,
 		"status":  r.Session().Get("status"),
 		"notice":  inertia.Props{"text": settings.Notice, "url": settings.NoticeURL},
 		"footer":  footer,
