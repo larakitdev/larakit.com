@@ -16,9 +16,16 @@
     --color-paper: #f3f6f4;
 }
 
+/* Every page starts and ends dark (header, footer), so pulling past either end
+   shows the same dark color instead of white, and the bounce is turned off. */
+html {
+    background: var(--color-ink);
+    overscroll-behavior-y: none;
+}
+
 body {
     color: var(--color-ink);
-    background: #ffffff;
+    background: var(--color-ink);
 }
 
 .grid-paper {
