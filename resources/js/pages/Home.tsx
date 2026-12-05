@@ -3,7 +3,9 @@ import { useState } from 'react';
 import heroMark from '../../images/hero.svg?raw';
 import { CodeBody, Editor, Terminal } from '../components/Code';
 import PartsDiagram from '../components/home/PartsDiagram';
+import AiBadge from '../components/AiBadge';
 import Layout from '../components/Layout';
+import type { PluginCard } from '../types';
 
 const parts = [
     ['tables', 'Tables', 'Search, sorting, filters, bulk actions; cards on a phone.'],
@@ -14,10 +16,6 @@ const parts = [
     ['themes', 'Themes', 'Eight themes, dark mode, a menu on top or at the side.'],
     ['plugins', 'Plugins', 'Columns, fields, widgets and pages from one package.'],
 ] as const;
-
-const plugins = [
-    { name: 'Stars', text: 'A rating column, a stars field, an average widget and a ratings page.', ai: true },
-];
 
 const describeGo = `larakit.For[models.Post](
 	"posts", "Posts",
@@ -120,11 +118,11 @@ function DescribeEditor() {
     );
 }
 
-export default function Home({ version }: { version: string }) {
+export default function Home({ plugins }: { plugins: PluginCard[] }) {
     const [active, setActive] = useState('');
 
     return (
-        <Layout version={version}>
+        <Layout>
             <Head title="Larakit: admin panels for Laravel Go and Laravel Rust" />
 
             <section className="overflow-hidden bg-ink text-[#e7f3ed]">
@@ -276,22 +274,29 @@ export default function Home({ version }: { version: string }) {
                     </a>
                 </div>
                 <div className="grid min-w-0 flex-[2_1_560px] self-start grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+                    {plugins.length === 0 && (
+                        <a
+                            href="https://github.com/larakitdev/larakit/blob/main/docs/plugins.md"
+                            className="flex flex-col gap-2.5 rounded-xl border-[1.5px] border-dashed border-[#9fb5aa] p-5"
+                        >
+                            <span className="text-lg font-semibold">Write the first one</span>
+                            <span className="text-sm leading-normal text-[#4c5c54]">
+                                The plugin guide shows how a column, field, widget or page becomes a package.
+                            </span>
+                        </a>
+                    )}
                     {plugins.map((plugin) => (
                         <a
-                            key={plugin.name}
-                            href={`/plugins/${plugin.name.toLowerCase()}`}
+                            key={plugin.slug}
+                            href={`/plugins/${plugin.slug}`}
                             className="flex flex-col gap-2.5 rounded-xl border-[1.5px] border-ink bg-white p-5"
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-lg font-semibold">{plugin.name}</span>
-                                {plugin.ai && (
-                                    <span className="rounded bg-ink px-2 py-[3px] font-mono text-[11px] font-semibold text-mint">
-                                        AI-READY
-                                    </span>
-                                )}
+                                {plugin.aiReady && <AiBadge />}
                             </div>
-                            <span className="text-sm leading-normal text-[#4c5c54]">{plugin.text}</span>
-                            <span className="text-[13px] text-[#5b6b63]">Go · Rust</span>
+                            <span className="text-sm leading-normal text-[#4c5c54]">{plugin.summary}</span>
+                            <span className="text-[13px] text-[#5b6b63]">{plugin.languages.join(' · ')}</span>
                         </a>
                     ))}
                 </div>

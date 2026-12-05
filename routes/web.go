@@ -10,10 +10,13 @@ import (
 
 	"app/handlers/home"
 	"app/handlers/login"
+	"app/handlers/plugins"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show)
+	route.Get("/plugins", plugins.Index)
+	route.Get("/plugins/{plugin}", plugins.Show)
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", login.Show).Name("login")

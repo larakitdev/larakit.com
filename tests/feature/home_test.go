@@ -9,5 +9,5 @@ import (
 func TestTheHomePageRenders(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/").AssertOK().AssertInertia("Home").AssertProp("version", "0.2.0")
+	client.Get("/").AssertOK().AssertInertia("Home")
 }

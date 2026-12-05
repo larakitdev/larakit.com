@@ -18,7 +18,7 @@ func Panel() *larakit.Panel {
 		Access: func(r *web.Request) bool { return auth.Check(r) },
 		Login:  "/login",
 		Logo:   "/images/logo.svg", LogoDark: "/images/logo-dark.svg", Favicon: "/images/icon.svg",
-		Screens: []larakit.Screen{},
+		Screens: []larakit.Screen{Plugins()},
 		User: func(r *web.Request) *larakit.Visitor {
 			user := auth.User[models.User](r)
 			if user == nil {

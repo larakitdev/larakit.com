@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 const github = 'https://github.com/larakitdev/larakit';
@@ -72,7 +72,8 @@ function Footer() {
     );
 }
 
-export default function Layout({ version, children }: { version: string; children: ReactNode }) {
+export default function Layout({ children }: { children: ReactNode }) {
+    const { version } = usePage<{ version: string }>().props;
     return (
         <div className="min-h-screen bg-white font-sans text-ink">
             <Header version={version} />

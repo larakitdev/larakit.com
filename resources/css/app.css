@@ -68,3 +68,64 @@ body {
         transition: none;
     }
 }
+
+/* A plugin's README, rendered from Markdown on the server. */
+.readme {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #24342c;
+}
+.readme h1,
+.readme h2,
+.readme h3 {
+    margin: 1.6em 0 0.6em;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--color-ink);
+}
+.readme h1 {
+    font-size: 30px;
+}
+.readme h2 {
+    font-size: 24px;
+}
+.readme h3 {
+    font-size: 19px;
+}
+.readme p,
+.readme ul,
+.readme ol {
+    margin: 0 0 1em;
+}
+.readme ul,
+.readme ol {
+    padding-left: 1.4em;
+    list-style: revert;
+}
+.readme a {
+    color: var(--color-deep);
+    text-decoration: underline;
+}
+.readme code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: #eef3f0;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+}
+.readme pre {
+    margin: 0 0 1.2em;
+    padding: 16px 18px;
+    overflow-x: auto;
+    border-radius: 10px;
+    background: #0b1712;
+    color: #d7efe3;
+}
+.readme pre code {
+    background: none;
+    padding: 0;
+    color: inherit;
+}
+.readme > :first-child {
+    margin-top: 0;
+}
