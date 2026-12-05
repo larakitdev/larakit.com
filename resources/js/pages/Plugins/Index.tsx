@@ -59,6 +59,12 @@ export default function Index({ plugins }: { plugins: PluginCard[] }) {
                         >
                             AI-READY ONLY
                         </button>
+                        <Link
+                            href="/account"
+                            className="flex h-11 items-center rounded-lg bg-ink px-4 text-[15px] font-semibold text-white"
+                        >
+                            Send a plugin
+                        </Link>
                     </div>
                 </div>
             </section>

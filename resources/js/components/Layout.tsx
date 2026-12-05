@@ -1,10 +1,55 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import type { SharedProps } from '../types';
 
 const github = 'https://github.com/larakitdev/larakit';
 const demo = 'https://demo.larakit.com';
 
-function Header({ version }: { version: string }) {
+function Notice({ notice }: { notice: SharedProps['notice'] }) {
+    if (!notice.text) return null;
+    const text = <span className="font-medium">{notice.text}</span>;
+    return (
+        <div className="bg-mint text-center text-sm text-ink">
+            <div className="mx-auto max-w-[1280px] px-8 py-2">
+                {notice.url ? (
+                    <a href={notice.url} className="hover:underline">
+                        {text} →
+                    </a>
+                ) : (
+                    text
+                )}
+            </div>
+        </div>
+    );
+}
+
+function Account({ user }: { user: SharedProps['user'] }) {
+    if (!user) {
+        return (
+            <a href="/account" className="text-[15px] font-medium hover:text-mint">
+                Sign in
+            </a>
+        );
+    }
+    return (
+        <a
+            href="/account"
+            className="flex items-center gap-2 text-[15px] font-medium hover:text-mint"
+            title={user.name}
+        >
+            {user.avatar ? (
+                <img src={user.avatar} alt="" className="size-7 rounded-full border border-[#2a4a3a]" />
+            ) : (
+                <span className="flex size-7 items-center justify-center rounded-full bg-[#1d3a2c] text-xs text-mint">
+                    {user.name.slice(0, 1).toUpperCase()}
+                </span>
+            )}
+            <span>{user.login || user.name}</span>
+        </a>
+    );
+}
+
+function Header({ version, user }: { version: string; user: SharedProps['user'] }) {
     return (
         <header className="border-b border-line-dark bg-ink text-[#e7f3ed]">
             <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-8 px-8">
@@ -18,11 +63,11 @@ function Header({ version }: { version: string }) {
                     <a href="/plugins" className="hover:text-mint">
                         Plugins
                     </a>
+                    <a href="/blog" className="hover:text-mint">
+                        Blog
+                    </a>
                     <a href={demo} className="hover:text-mint">
                         Demo
-                    </a>
-                    <a href={`${github}/blob/main/CHANGELOG.md`} className="hover:text-mint">
-                        Changelog
                     </a>
                 </nav>
                 <div className="flex-1" />
@@ -32,12 +77,13 @@ function Header({ version }: { version: string }) {
                 <a href={github} className="text-[15px] font-medium hover:text-mint">
                     GitHub ↗
                 </a>
+                <Account user={user} />
             </div>
         </header>
     );
 }
 
-function Footer() {
+function Footer({ pages }: { pages: SharedProps['footer'] }) {
     const column = 'flex flex-[1_1_140px] flex-col gap-2.5 text-sm';
     return (
         <footer className="bg-ink text-[#b6cbc0]">
@@ -58,7 +104,8 @@ function Footer() {
                 <div className={column}>
                     <b className="text-[#e7f3ed]">Ecosystem</b>
                     <a href="/plugins">Plugins</a>
-                    <a href="/plugins/submit">Submit a plugin</a>
+                    <a href="/account">Submit a plugin</a>
+                    <a href="/blog">Blog</a>
                     <a href={demo}>Demo</a>
                 </div>
                 <div className={column}>
@@ -66,6 +113,11 @@ function Footer() {
                     <a href={github}>GitHub</a>
                     <a href={`${github}/blob/main/CHANGELOG.md`}>Changelog</a>
                     <a href={`${github}/security`}>Security</a>
+                    {pages.map((page) => (
+                        <a key={page.href} href={page.href}>
+                            {page.title}
+                        </a>
+                    ))}
                 </div>
             </div>
         </footer>
@@ -73,12 +125,18 @@ function Footer() {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-    const { version } = usePage<{ version: string }>().props;
+    const { version, notice, footer, user, status } = usePage<SharedProps>().props;
     return (
         <div className="min-h-screen bg-white font-sans text-ink">
-            <Header version={version} />
+            <Notice notice={notice} />
+            <Header version={version} user={user} />
+            {status && (
+                <div role="status" className="border-b border-[#bfe8d3] bg-[#eaf8f1] text-sm">
+                    <div className="mx-auto max-w-[1280px] px-8 py-3">{status}</div>
+                </div>
+            )}
             {children}
-            <Footer />
+            <Footer pages={footer} />
         </div>
     );
 }

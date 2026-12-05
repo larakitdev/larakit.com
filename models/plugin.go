@@ -22,8 +22,13 @@ type Plugin struct {
 	Version     string    `json:"version"`
 	AIReady     bool      `json:"ai_ready" db:"ai_ready"`
 	Status      string    `json:"status"`
+	UserID      *int64    `json:"user_id"`
+	Manifest    string    `json:"manifest"`
+	Note        *string   `json:"note"`
 	CreatedAt   time.Time `json:"created_at"`
 	UpdatedAt   time.Time `json:"updated_at"`
+
+	User *User `json:"user" model:"belongs_to"`
 }
 
 // Languages are the languages the plugin has a package for.
@@ -51,6 +56,7 @@ type PluginInput struct {
 	Version     string `json:"version"`
 	AIReady     bool   `json:"ai_ready"`
 	Status      string `json:"status"`
+	Note        string `json:"note"`
 }
 
 func (f *PluginInput) Rules() validation.Rules {
@@ -66,5 +72,6 @@ func (f *PluginInput) Rules() validation.Rules {
 		rule.Field(&f.Brings, rule.Max(200)),
 		rule.Field(&f.Version, rule.Max(40)),
 		rule.Field(&f.Status, rule.Required, rule.In("pending", "approved", "rejected")),
+		rule.Field(&f.Note, rule.Max(2000)),
 	)
 }

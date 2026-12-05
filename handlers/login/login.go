@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
+
+	"app/models"
 )
 
 func Show(r *web.Request) *web.Response {
@@ -48,6 +50,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	_ = rate.Clear(r, key)
+	// The password form is for the team. Developers sign in with GitHub.
+	if u := models.CurrentUser(r); u == nil || !u.IsAdmin || u.BannedAt != nil {
+		_ = auth.Logout(r)
+		return web.Invalid("email", "This account cannot open the panel.")
+	}
 	// The panel is not an Inertia page, so the browser loads it in full.
 	return inertia.Location("/admin")
 }

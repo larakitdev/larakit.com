@@ -19,7 +19,7 @@ type CreateUser struct {
 }
 
 func (*CreateUser) Name() string        { return "user:create" }
-func (*CreateUser) Description() string { return "Create a user who may open the admin panel" }
+func (*CreateUser) Description() string { return "Create a member of the team, who may open the admin panel" }
 
 func (u *CreateUser) Flags(flags *flag.FlagSet) {
 	flags.StringVar(&u.name, "name", "", "The user's name")
@@ -48,7 +48,7 @@ func (u *CreateUser) Run(ctx context.Context, c *console.Console) error {
 	if err != nil {
 		return err
 	}
-	if err := model.Create(ctx, &models.User{Name: u.name, Email: u.email, Password: hashed}); err != nil {
+	if err := model.Create(ctx, &models.User{Name: u.name, Email: u.email, Password: &hashed, IsAdmin: true}); err != nil {
 		return err
 	}
 	c.Success("User created. They can sign in at /login.")

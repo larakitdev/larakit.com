@@ -5,6 +5,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/plugins"
+	"app/site"
 )
 
 func Show(r *web.Request) *web.Response {
@@ -12,5 +13,13 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return inertia.Render("Home", inertia.Props{"plugins": cards})
+	settings, err := site.Settings(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	return inertia.Render("Home", inertia.Props{
+		"plugins":   cards,
+		"heroTitle": settings.HeroTitle,
+		"heroText":  settings.HeroText,
+	})
 }

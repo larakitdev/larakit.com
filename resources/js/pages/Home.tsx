@@ -128,7 +128,9 @@ function DescribeEditor() {
     );
 }
 
-export default function Home({ plugins }: { plugins: PluginCard[] }) {
+type HomeProps = { plugins: PluginCard[]; heroTitle: string; heroText: string };
+
+export default function Home({ plugins, heroTitle, heroText }: HomeProps) {
     const [active, setActive] = useState('');
 
     return (
@@ -138,13 +140,8 @@ export default function Home({ plugins }: { plugins: PluginCard[] }) {
             <section className="overflow-hidden bg-ink text-[#e7f3ed]">
                 <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-8 px-8 pt-16 pb-6">
                     <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-7 pb-12">
-                        <h1 className="m-0 text-[68px] leading-none font-semibold tracking-[-0.03em]">
-                            Admin panels for Laravel.
-                        </h1>
-                        <p className="m-0 max-w-[500px] text-[19px] leading-relaxed text-[#b6cbc0]">
-                            Describe tables, forms, actions and dashboards in Go or Rust. Larakit ships the UI inside
-                            the package, so there is no Node and no build step in your project.
-                        </p>
+                        <h1 className="m-0 text-[68px] leading-none font-semibold tracking-[-0.03em]">{heroTitle}</h1>
+                        <p className="m-0 max-w-[500px] text-[19px] leading-relaxed text-[#b6cbc0]">{heroText}</p>
                         <div className="flex max-w-[460px] flex-col gap-3">
                             <InstallBox />
                             <div className="flex gap-6 text-[15px] font-medium">

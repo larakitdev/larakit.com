@@ -30,10 +30,15 @@ func Plugins() *larakit.Resource[models.Plugin] {
 	for _, c := range pluginStatuses {
 		labels[c.Value.(string)] = c.Label
 	}
-	return larakit.For[models.Plugin]("catalog", "Plugins").Icon("package").
+	return larakit.For[models.Plugin]("catalog", "Plugins").Icon("package").Group("Plugins").
+		NavigationBadge(func(ctx context.Context) (int, error) {
+			n, err := model.Query[models.Plugin]().WhereEq("status", "pending").Count(ctx)
+			return int(n), err
+		}).
 		Columns(
 			larakit.Text("name", "Plugin").Sortable().Searchable().Description("summary").Limit(60),
-			larakit.Text("author", "Author").Sortable().Searchable(),
+			larakit.Image("user.avatar", "").Round().Size(28),
+			larakit.Text("author", "Developer").Sortable().Searchable().Description("user.email"),
 			larakit.Bool("ai_ready", "AI-ready"),
 			larakit.Text("version", "Version").Placeholder("—"),
 			larakit.Badge("status", "Status").Sortable().Colors(pluginColors).Labels(labels),
@@ -44,6 +49,10 @@ func Plugins() *larakit.Resource[models.Plugin] {
 			p.Name, p.Slug, p.Summary, p.Description = in.Name, in.Slug, in.Summary, in.Description
 			p.Author, p.Repository, p.GoModule, p.RustCrate = in.Author, in.Repository, in.GoModule, in.RustCrate
 			p.Brings, p.Version, p.AIReady, p.Status = in.Brings, in.Version, in.AIReady, in.Status
+			p.Note = nil
+			if in.Note != "" {
+				p.Note = &in.Note
+			}
 		},
 			larakit.ToggleButtons("status", "Status").Choices(pluginStatuses...).Colors(pluginColors),
 			larakit.TextInput("name", "Name").Required().Autofocus(),
@@ -56,10 +65,14 @@ func Plugins() *larakit.Resource[models.Plugin] {
 			larakit.TextInput("brings", "What it brings").Helper("Such as: a column, a field, a widget, a page."),
 			larakit.TextInput("version", "Version"),
 			larakit.Toggle("ai_ready", "AI-ready").OnColor("success").Helper("The plugin ships a skill for AI assistants."),
+			larakit.Textarea("note", "Team note").Rows(2).Helper("Only the team sees this."),
 			larakit.Textarea("description", "README").Rows(12),
 		).
 		Filters(
 			larakit.SelectFilter[models.Plugin]("status", "Status", pluginStatuses...),
+			larakit.ToggleFilter("sent", "Sent by a developer", func(_ context.Context, q *model.Builder[models.Plugin]) *model.Builder[models.Plugin] {
+				return q.WhereNotNull("user_id")
+			}),
 		).
 		Actions(
 			action.New("approve", "List", setStatus("approved", "The plugin is on the site.")).Icon("check").Color("success").

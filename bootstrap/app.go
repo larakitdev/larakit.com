@@ -24,6 +24,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/site"
 )
 
 func Options() laravel.Options {
@@ -73,10 +74,25 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
+	settings, err := site.Settings(r)
+	if err != nil {
+		return nil, err
+	}
+	footer, err := site.FooterLinks(r)
+	if err != nil {
+		return nil, err
+	}
+	var user any
+	if u := models.CurrentUser(r); u != nil {
+		user = inertia.Props{"name": u.Name, "login": u.Login(), "avatar": u.Avatar, "isAdmin": u.IsAdmin}
+	}
 	return inertia.Props{
 		"name":    config.From(r).App.Name,
 		"version": "0.2.0",
 		"status":  r.Session().Get("status"),
+		"notice":  inertia.Props{"text": settings.Notice, "url": settings.NoticeURL},
+		"footer":  footer,
+		"user":    user,
 	}, nil
 }
 
