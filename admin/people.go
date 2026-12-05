@@ -14,24 +14,41 @@ import (
 
 // Developers are the people who signed in with GitHub to send plugins.
 func Developers() *larakit.Resource[models.User] {
-	return larakit.For[models.User]("developers", "Developers").Icon("users").Group("Plugins").
-		Query(func(_ context.Context, q *model.Builder[models.User]) *model.Builder[models.User] {
-			return q.WhereNotNull("provider_id")
-		}).
+	type users = *model.Builder[models.User]
+	return larakit.For[models.User]("developers", "Developers").Icon("users").Group("Directory").
+		Query(func(_ context.Context, q users) users { return q.WhereNotNull("provider_id") }).
+		Tabs(
+			larakit.NewTab[models.User]("all", "All").Icon("users").Default(),
+			larakit.NewTab[models.User]("team", "Team").Icon("shield").Color("primary").
+				Query(func(_ context.Context, q users) users { return q.WhereEq("is_admin", true) }),
+			larakit.NewTab[models.User]("banned", "Banned").Icon("lock").Color("danger").
+				Query(func(_ context.Context, q users) users { return q.WhereNotNull("banned_at") }),
+		).
 		Columns(
 			larakit.Image("avatar", "").Round().Size(32),
 			larakit.Text("name", "Developer").Sortable().Searchable().Description("github_login"),
-			larakit.Text("email", "Email").Searchable().Copyable(),
-			larakit.Bool("is_admin", "Team"),
+			larakit.Text("email", "Email").Searchable().Copyable().Icon("mail"),
+			larakit.Bool("is_admin", "Team").Center(),
 			larakit.Text("banned_at", "Banned").Since().Placeholder("—"),
 			larakit.Text("created_at", "Joined").Since().Sortable(),
 		).
 		DefaultSort("-created_at").
-		Filters(
-			larakit.ToggleFilter("banned", "Banned", func(_ context.Context, q *model.Builder[models.User]) *model.Builder[models.User] {
-				return q.WhereNotNull("banned_at")
-			}),
+		Empty("No developers yet", "Developers appear here after they sign in with GitHub on larakit.com/account.").
+		Infolist(
+			larakit.Section("Profile",
+				larakit.ImageEntry("avatar", "").Round().Size(64),
+				larakit.TextEntry("name", "Name"),
+				larakit.TextEntry("github_login", "GitHub").Icon("user").Copyable(),
+				larakit.TextEntry("email", "Email").Icon("mail").Copyable(),
+				larakit.TextEntry("created_at", "Joined").DateTime(),
+				larakit.BoolEntry("is_admin", "On the team").TrueIcon("shield").FalseIcon("x"),
+				larakit.TextEntry("banned_at", "Banned").DateTime().Placeholder("No"),
+			).Icon("user").Columns(3),
 		).
+		Relations(
+			larakit.HasMany[models.User, models.Plugin]("plugins-sent", "Plugins", "user_id", developerPlugins()).Icon("package"),
+		).
+		Exportable().
 		Actions(
 			action.New("ban", "Ban", ban).Icon("lock").Danger().
 				Confirm("They can no longer sign in or send plugins, and their plugins leave the site.").
@@ -67,6 +84,7 @@ func ban(ctx context.Context, u *models.User) (string, error) {
 // Developers, or with the user:create command.
 func Team() *larakit.Resource[models.User] {
 	return larakit.For[models.User]("team", "Team").Icon("shield").Group("Settings").
+		Empty("Nobody on the team", "Run ./app user:create on the server, or add a developer from Developers.").
 		Query(func(_ context.Context, q *model.Builder[models.User]) *model.Builder[models.User] {
 			return q.WhereEq("is_admin", true)
 		}).
@@ -89,4 +107,3 @@ func isSelf(ctx context.Context, u *models.User) bool {
 	me := models.CurrentUser(ctx)
 	return me != nil && me.ID == u.ID
 }
-

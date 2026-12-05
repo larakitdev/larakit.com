@@ -56,9 +56,9 @@ func Options() laravel.Options {
 		Seeders:    seeders.All,
 
 		Ticks: []laravel.Tick{{
-			// The docs come from the Larakit repository: a new tag shows up within the hour.
+			// The docs come from the Larakit repository: a new tag shows up within ten minutes.
 			Name:        "docs-sync",
-			Every:       time.Hour,
+			Every:       10 * time.Minute,
 			Immediately: true,
 			When:        func(host laravel.Host) bool { return host.IsServer() },
 			Run:         syncDocs,

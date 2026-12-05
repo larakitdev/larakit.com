@@ -20,8 +20,10 @@ type CreateUser struct {
 	name, email, password string
 }
 
-func (*CreateUser) Name() string        { return "user:create" }
-func (*CreateUser) Description() string { return "Create a member of the team, who may open the admin panel" }
+func (*CreateUser) Name() string { return "user:create" }
+func (*CreateUser) Description() string {
+	return "Create a member of the team, who may open the admin panel"
+}
 
 func (u *CreateUser) Flags(flags *flag.FlagSet) {
 	flags.StringVar(&u.name, "name", "", "The user's name")

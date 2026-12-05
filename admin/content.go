@@ -5,6 +5,7 @@ import (
 	"time"
 
 	larakit "github.com/larakitdev/larakit-go"
+	"go.laravel.com/model"
 
 	"app/models"
 	"app/site"
@@ -17,12 +18,19 @@ var postStatuses = []larakit.Choice{
 
 var postColors = map[string]string{"draft": "gray", "published": "success"}
 
-const markdownHelp = "Markdown: # headings, **bold**, [links](https://…), lists and ``` code blocks."
-
 // Posts are the blog at /blog. A published post with a date in the future
 // shows from that date on.
 func Posts() *larakit.Resource[models.Post] {
+	type posts = *model.Builder[models.Post]
 	return larakit.For[models.Post]("posts", "Blog").Icon("file").Group("Content").
+		Tabs(
+			larakit.NewTab[models.Post]("all", "All").Icon("list").Default(),
+			larakit.NewTab[models.Post]("published", "Published").Icon("globe").Color("success").
+				Query(func(_ context.Context, q posts) posts { return q.WhereEq("status", "published") }),
+			larakit.NewTab[models.Post]("draft", "Drafts").Icon("edit").Color("gray").
+				Query(func(_ context.Context, q posts) posts { return q.WhereEq("status", "draft") }),
+		).
+		Empty("No posts yet", "Write the first one with New.").
 		Columns(
 			larakit.Text("title", "Title").Sortable().Searchable().Description("excerpt").Limit(70),
 			larakit.Badge("status", "Status").Colors(postColors).Labels(map[string]string{"draft": "Draft", "published": "Published"}),
@@ -37,20 +45,27 @@ func Posts() *larakit.Resource[models.Post] {
 				p.PublishedAt = &now
 			}
 		},
-			larakit.TextInput("title", "Title").Required().Autofocus(),
-			larakit.TextInput("slug", "Address").Required().Prefix("larakit.com/blog/"),
-			larakit.TextInput("excerpt", "Summary").Helper("One or two sentences for the blog list."),
-			larakit.ToggleButtons("status", "Status").Choices(postStatuses...).Colors(postColors),
-			larakit.DateTimePicker("published_at", "Date").Helper("Left empty, it is the moment you publish."),
-			larakit.Textarea("body", "Text").Rows(20).Helper(markdownHelp),
+			larakit.Section("Post",
+				larakit.TextInput("title", "Title").Required().Autofocus(),
+				larakit.TextInput("slug", "Address").Required().Prefix("larakit.com/blog/"),
+				larakit.Textarea("excerpt", "Summary").Rows(2).Helper("One or two sentences for the blog list and for search engines."),
+			).Icon("file").Span(2),
+			larakit.Section("Publishing",
+				larakit.ToggleButtons("status", "Status").Choices(postStatuses...).Colors(postColors).Soft(),
+				larakit.DateTimePicker("published_at", "Date").Helper("Empty: the moment you publish. A later date waits until then."),
+			).Icon("calendar").Span(1),
+			larakit.Section("Text",
+				larakit.MarkdownEditor("body", ""),
+			).Icon("edit").SpanFull(),
 		).
-		Filters(larakit.SelectFilter[models.Post]("status", "Status", postStatuses...)).
+		FormColumns(3).
 		Deletable()
 }
 
 // Pages are pages of their own, such as larakit.com/brand.
 func Pages() *larakit.Resource[models.Page] {
 	return larakit.For[models.Page]("pages", "Pages").Icon("book").Group("Content").
+		Empty("No pages yet", "Pages such as /brand or /sponsors are written here.").
 		Columns(
 			larakit.Text("title", "Title").Sortable().Searchable(),
 			larakit.Text("slug", "Address").Prefix("/"),
@@ -62,13 +77,20 @@ func Pages() *larakit.Resource[models.Page] {
 		Form(func(in models.PageInput, p *models.Page) {
 			p.Title, p.Slug, p.Body, p.InFooter, p.Published = in.Title, in.Slug, in.Body, in.InFooter, in.Published
 		},
-			larakit.TextInput("title", "Title").Required().Autofocus(),
-			larakit.TextInput("slug", "Address").Required().Prefix("larakit.com/").
-				Helper("Not one of the site's own addresses, such as docs, plugins or blog."),
-			larakit.Toggle("published", "Published").OnColor("success"),
-			larakit.Toggle("in_footer", "Link in the footer"),
-			larakit.Textarea("body", "Text").Rows(20).Helper(markdownHelp),
+			larakit.Section("Page",
+				larakit.TextInput("title", "Title").Required().Autofocus(),
+				larakit.TextInput("slug", "Address").Required().Prefix("larakit.com/").
+					Helper("Not one of the site's own addresses, such as docs, plugins or blog."),
+			).Icon("book").Span(2),
+			larakit.Section("Publishing",
+				larakit.Toggle("published", "Published").OnColor("success"),
+				larakit.Toggle("in_footer", "Link in the footer"),
+			).Icon("globe").Span(1),
+			larakit.Section("Text",
+				larakit.MarkdownEditor("body", ""),
+			).Icon("edit").SpanFull(),
 		).
+		FormColumns(3).
 		Deletable()
 }
 
@@ -91,13 +113,13 @@ func Settings() *larakit.Page {
 			larakit.Section("Home page",
 				larakit.TextInput("hero_title", "Title").Required(),
 				larakit.Textarea("hero_text", "Text").Rows(3).Required(),
-			),
+			).Icon("home").Description("The big title and the sentence under it."),
 			larakit.Section("Notice",
 				larakit.TextInput("notice", "Text").Helper("Shown on top of every page. Leave empty for none."),
 				larakit.TextInput("notice_url", "Link").Placeholder("https://… or /blog/…"),
-			),
+			).Icon("bell").Description("A green bar on top of every page, such as for a release."),
 			larakit.Section("Plugin directory",
 				larakit.Toggle("submissions_open", "Developers can send plugins").OnColor("success"),
-			),
+			).Icon("package"),
 		))
 }

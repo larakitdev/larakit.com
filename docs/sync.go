@@ -8,6 +8,9 @@ import (
 	"time"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
+
+	"app/models"
 )
 
 // Sync reads every edition from source and replaces the stored docs with it.
@@ -18,8 +21,24 @@ func Sync(ctx context.Context, source Source) ([]string, error) {
 		return nil, err
 	}
 	editions := Editions(tags)
+	// A tag never changes, so an edition already read from the same tag is
+	// kept; only its place in the list moves. main is read every time.
+	known := map[string]string{}
+	stored, err := model.Query[models.DocEdition]().Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, e := range stored {
+		known[e.Name] = e.Ref
+	}
 	var done []string
 	for position, edition := range editions {
+		if edition.Ref != Main && known[edition.Name] == edition.Ref {
+			if _, err := db.Table("doc_editions").WhereEq("name", edition.Name).Update(ctx, db.Values{"position": position}); err != nil {
+				return done, err
+			}
+			continue
+		}
 		files, err := source.Files(ctx, edition.Ref)
 		if err != nil {
 			return done, fmt.Errorf("docs: edition %s (%s): %w", edition.Name, edition.Ref, err)
