@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+@source '../js';
+
+@source not '../../storage';
+
+@theme {
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    --color-ink: #0c1a14;
+    --color-ink-2: #13241c;
+    --color-line-dark: #1f3529;
+    --color-mint: #6be8ac;
+    --color-green: #1dbf78;
+    --color-deep: #0e8a55;
+    --color-paper: #f3f6f4;
+}
+
+body {
+    color: var(--color-ink);
+    background: #ffffff;
+}
+
+.grid-paper {
+    background-color: var(--color-paper);
+    background-image:
+        linear-gradient(#e3eae6 1px, transparent 1px), linear-gradient(90deg, #e3eae6 1px, transparent 1px);
+    background-size: 32px 32px;
+}
+
+/* The hero mark: each block drops into place. */
+.lk-b {
+    animation: lk-drop 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes lk-drop {
+    from {
+        transform: translateY(-360px);
+        opacity: 0;
+    }
+    30% {
+        opacity: 1;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* The "Seven parts" diagram. */
+.part-cube,
+.part-shadow,
+.part-line,
+.part-label {
+    transition:
+        transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.4s,
+        filter 0.35s,
+        fill 0.2s,
+        stroke 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lk-b {
+        animation: none;
+    }
+    .part-cube {
+        transition: none;
+    }
+}

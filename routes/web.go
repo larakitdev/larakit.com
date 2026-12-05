@@ -1,0 +1,26 @@
+package routes
+
+import (
+	"net/http"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/routing"
+	"go.laravel.com/web"
+
+	"app/handlers/home"
+	"app/handlers/login"
+)
+
+func Web(route *routing.Router, cfg *config.Config) {
+	route.Get("/", home.Show)
+
+	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+		route.Get("/login", login.Show).Name("login")
+		route.Post("/login", login.Store)
+	})
+
+	route.Fallback(func(*web.Request) *web.Response {
+		return web.Abort(http.StatusNotFound)
+	})
+}
