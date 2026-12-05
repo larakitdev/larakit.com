@@ -23,6 +23,7 @@ var postColors = map[string]string{"draft": "gray", "published": "success"}
 func Posts() *larakit.Resource[models.Post] {
 	type posts = *model.Builder[models.Post]
 	return larakit.For[models.Post]("posts", "Blog").Icon("file").Group("Content").
+		GloballySearchable().
 		Tabs(
 			larakit.NewTab[models.Post]("all", "All").Icon("list").Default(),
 			larakit.NewTab[models.Post]("published", "Published").Icon("globe").Color("success").

@@ -39,6 +39,7 @@ func Plugins() *larakit.Resource[models.Plugin] {
 		}
 	}
 	return larakit.For[models.Plugin]("catalog", "Plugins").Icon("package").Group("Directory").
+		GloballySearchable().
 		NavigationBadge(func(ctx context.Context) (int, error) {
 			n, err := model.Query[models.Plugin]().WhereEq("status", "pending").Count(ctx)
 			return n, err

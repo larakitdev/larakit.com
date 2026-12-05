@@ -16,6 +16,7 @@ import (
 func Developers() *larakit.Resource[models.User] {
 	type users = *model.Builder[models.User]
 	return larakit.For[models.User]("developers", "Developers").Icon("users").Group("Directory").
+		GloballySearchable().
 		Query(func(_ context.Context, q users) users { return q.WhereNotNull("provider_id") }).
 		Tabs(
 			larakit.NewTab[models.User]("all", "All").Icon("users").Default(),

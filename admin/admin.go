@@ -29,8 +29,11 @@ func Panel() *larakit.Panel {
 		// Long forms (READMEs, posts) get pages of their own, with addresses that can be shared.
 		Layout:    larakit.Layout{Form: "page", Groups: "collapsible"},
 		Dashboard: Dashboard(),
-		Screens:   []larakit.Screen{Plugins(), Developers(), Posts(), Pages(), Editions(), Team()},
-		Pages:     []*larakit.Page{Settings()},
+		Links: []larakit.Link{
+			{Label: "View site", Href: "/", Icon: "globe", Variant: "ghost", Size: "sm"},
+		},
+		Screens: []larakit.Screen{Plugins(), Developers(), Posts(), Pages(), Editions(), Team()},
+		Pages:   []*larakit.Page{Settings()},
 		User: func(r *web.Request) *larakit.Visitor {
 			user := auth.User[models.User](r)
 			if user == nil {
