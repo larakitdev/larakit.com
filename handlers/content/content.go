@@ -3,6 +3,8 @@ package content
 
 import (
 	"bytes"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/yuin/goldmark"
@@ -70,9 +72,14 @@ func Post(r *web.Request) *web.Response {
 	})
 }
 
-// Page shows a published page at /{page}. Anything else is a 404.
+// Page shows a published page at /{page}. It runs after the routes and the
+// files in public/, so a page never hides either. Anything else is a 404.
 func Page(r *web.Request) *web.Response {
-	p, err := model.Query[models.Page]().WhereEq("published", true).WhereEq("slug", r.PathValue("page")).First(r)
+	slug := r.PathValue("fallback")
+	if r.Method != http.MethodGet || slug == "" || strings.Contains(slug, "/") {
+		return web.Abort(http.StatusNotFound)
+	}
+	p, err := model.Query[models.Page]().WhereEq("published", true).WhereEq("slug", slug).First(r)
 	if err != nil {
 		return web.Fail(err)
 	}

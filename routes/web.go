@@ -1,12 +1,9 @@
 package routes
 
 import (
-	"net/http"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
-	"go.laravel.com/web"
 
 	"app/handlers/account"
 	"app/handlers/content"
@@ -38,10 +35,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/login", login.Store)
 	})
 
-	// Pages written in the panel, such as /brand. Every other path is a 404.
-	route.Get("/{page}", content.Page)
-
-	route.Fallback(func(*web.Request) *web.Response {
-		return web.Abort(http.StatusNotFound)
-	})
+	// Pages written in the panel, such as /brand, after the files in public/.
+	// Every other path is a 404.
+	route.Fallback(content.Page)
 }
