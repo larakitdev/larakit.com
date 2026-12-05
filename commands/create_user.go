@@ -3,8 +3,10 @@ package commands
 import (
 	"context"
 	"flag"
+	"strings"
 
 	"go.laravel.com/console"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 
@@ -48,7 +50,20 @@ func (u *CreateUser) Run(ctx context.Context, c *console.Console) error {
 	if err != nil {
 		return err
 	}
-	if err := model.Create(ctx, &models.User{Name: u.name, Email: u.email, Password: &hashed, IsAdmin: true}); err != nil {
+	// Someone who already signed in with GitHub under this address joins the
+	// team and gets a password too, so they can sign in either way.
+	existing, err := model.Query[models.User]().WhereEq("email", strings.ToLower(u.email)).First(ctx)
+	if err == nil {
+		if err := model.Update(ctx, &existing, db.Values{"password": hashed, "is_admin": true, "banned_at": nil}); err != nil {
+			return err
+		}
+		c.Success(existing.Name + " was already a user and is now on the team. They can sign in at /login.")
+		return nil
+	}
+	if !db.IsNotFound(err) {
+		return err
+	}
+	if err := model.Create(ctx, &models.User{Name: u.name, Email: strings.ToLower(u.email), Password: &hashed, IsAdmin: true}); err != nil {
 		return err
 	}
 	c.Success("User created. They can sign in at /login.")
