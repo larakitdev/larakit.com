@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"path"
+	"regexp"
 	"strings"
 
 	"github.com/alecthomas/chroma/v2"
@@ -23,27 +24,47 @@ import (
 // Languages are the languages a page can be shown in.
 var Languages = []string{"go", "rust"}
 
-// ForLanguage keeps the code blocks of lang and drops those of the other
-// languages, so a page shows only Go or only Rust. Blocks of anything else,
-// such as bash or json, stay.
+// ForLanguage keeps what lang shows and drops what only the other languages
+// show, so a page reads as Go only or Rust only. Code blocks tagged with a
+// language are kept or dropped whole; blocks of anything else, such as bash or
+// json, stay. Prose that fits one language is marked in the docs, on lines of
+// its own or within a line:
+//
+//	<!-- go -->
+//	Text for Go.
+//	<!-- /go -->
+//	in <!-- go -->`admin/admin.go`<!-- /go --><!-- rust -->`src/admin.rs`<!-- /rust -->
 func ForLanguage(markdown, lang string) string {
 	var out strings.Builder
-	var fence string
+	var fence, block string
 	skip := false
 	for _, line := range strings.SplitAfter(markdown, "\n") {
 		trimmed := strings.TrimSpace(line)
 		if fence == "" {
+			if name, closing, ok := marker(trimmed); ok {
+				if name != lang {
+					if closing {
+						block = ""
+					} else {
+						block = name
+					}
+				}
+				continue
+			}
+			if block != "" {
+				continue
+			}
 			if strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~") {
 				fence = trimmed[:3]
 				info := strings.Fields(strings.TrimLeft(trimmed, "`~"))
 				skip = len(info) > 0 && isLanguage(info[0]) && info[0] != lang
 			}
 			if !skip {
-				out.WriteString(line)
+				out.WriteString(inline(line, lang))
 			}
 			continue
 		}
-		if !skip {
+		if !skip && block == "" {
 			out.WriteString(line)
 		}
 		if strings.HasPrefix(trimmed, fence) && strings.Trim(trimmed, fence[:1]) == "" {
@@ -51,6 +72,49 @@ func ForLanguage(markdown, lang string) string {
 		}
 	}
 	return out.String()
+}
+
+var inlineMarker = regexp.MustCompile(`<!--\s*(/?)(go|rust)\s*-->`)
+
+// marker reads a line that is only a language marker, such as <!-- go --> or
+// <!-- /rust -->.
+func marker(line string) (name string, closing, ok bool) {
+	m := inlineMarker.FindStringSubmatch(line)
+	if m == nil || m[0] != line {
+		return "", false, false
+	}
+	return m[2], m[1] == "/", true
+}
+
+// inline drops the parts of a line marked for the other languages, and the
+// markers of lang.
+func inline(line, lang string) string {
+	if !strings.Contains(line, "<!--") {
+		return line
+	}
+	var out strings.Builder
+	other := ""
+	rest := line
+	for {
+		loc := inlineMarker.FindStringSubmatchIndex(rest)
+		if loc == nil {
+			if other == "" {
+				out.WriteString(rest)
+			}
+			return out.String()
+		}
+		if other == "" {
+			out.WriteString(rest[:loc[0]])
+		}
+		name, closing := rest[loc[4]:loc[5]], loc[3] > loc[2]
+		switch {
+		case name != lang && !closing:
+			other = name
+		case name != lang && closing && name == other:
+			other = ""
+		}
+		rest = rest[loc[1]:]
+	}
 }
 
 func isLanguage(name string) bool {

@@ -48,3 +48,17 @@ func TestNavReadsTheReadme(t *testing.T) {
 		t.Fatalf("nav %+v", nav)
 	}
 }
+
+const marked = "Intro.\n\n<!-- go -->\nIn `admin/admin.go`.\n\n| Go | table |\n<!-- /go -->\n<!-- rust -->\nIn `src/admin.rs`.\n<!-- /rust -->\n\nUse <!-- go -->`Panel()`<!-- /go --><!-- rust -->`panel()`<!-- /rust --> in a test.\n\n```bash\n<!-- go -->\n```\n"
+
+func TestMarkedProseShowsOneLanguage(t *testing.T) {
+	cases := map[string]string{
+		"go":   "Intro.\n\nIn `admin/admin.go`.\n\n| Go | table |\n\nUse `Panel()` in a test.\n\n```bash\n<!-- go -->\n```\n",
+		"rust": "Intro.\n\nIn `src/admin.rs`.\n\nUse `panel()` in a test.\n\n```bash\n<!-- go -->\n```\n",
+	}
+	for lang, want := range cases {
+		if got := ForLanguage(marked, lang); got != want {
+			t.Errorf("%s:\n%q\nwant\n%q", lang, got, want)
+		}
+	}
+}
