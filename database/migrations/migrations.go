@@ -9,4 +9,5 @@ var All = []db.Migration{
 	{Name: "2026_12_05_000000_create_plugins_table", Run: createPluginsTable},
 	{Name: "2026_12_05_000001_create_docs_tables", Run: createDocsTables},
 	{Name: "2026_12_05_000002_add_developers_and_content", Run: addDevelopersAndContent},
+	{Name: "2026_12_05_000003_keep_the_team_in_the_panel", Run: keepTheTeamInThePanel},
 }
