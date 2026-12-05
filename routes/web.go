@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/docs"
 	"app/handlers/home"
 	"app/handlers/login"
 	"app/handlers/plugins"
@@ -15,6 +16,10 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show)
+	route.Get("/docs", docs.Index)
+	route.Get("/docs/{name}", docs.Short)
+	route.Get("/docs/{edition}/{lang}", docs.Show)
+	route.Get("/docs/{edition}/{lang}/{page...}", docs.Show)
 	route.Get("/plugins", plugins.Index)
 	route.Get("/plugins/{plugin}", plugins.Show)
 

@@ -129,3 +129,194 @@ body {
 .readme > :first-child {
     margin-top: 0;
 }
+
+/* A docs page, rendered from Markdown on the server. */
+.doc {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #33433b;
+}
+.doc > :first-child {
+    margin-top: 0;
+}
+.doc h2 {
+    margin: 2.4em 0 0.6em;
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    scroll-margin-top: 24px;
+}
+.doc h3 {
+    margin: 2em 0 0.5em;
+    font-size: 20px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--color-ink);
+    scroll-margin-top: 24px;
+}
+.doc h4 {
+    margin: 1.6em 0 0.4em;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--color-ink);
+}
+.doc p,
+.doc ul,
+.doc ol,
+.doc table,
+.doc blockquote {
+    margin: 0 0 1.1em;
+}
+.doc ul,
+.doc ol {
+    padding-left: 1.4em;
+    list-style: revert;
+}
+.doc li {
+    margin: 0.25em 0;
+}
+.doc a {
+    color: var(--color-deep);
+    text-decoration: underline;
+    text-decoration-color: rgba(14, 138, 85, 0.35);
+    text-underline-offset: 3px;
+}
+.doc a:hover {
+    text-decoration-color: currentColor;
+}
+.doc strong {
+    color: var(--color-ink);
+    font-weight: 600;
+}
+.doc :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: #eef3f0;
+    padding: 0.12em 0.4em;
+    border-radius: 4px;
+    color: var(--color-ink);
+}
+.doc blockquote {
+    padding: 12px 16px;
+    border-left: 3px solid var(--color-green);
+    background: #f3f8f5;
+    border-radius: 0 8px 8px 0;
+}
+.doc blockquote > :last-child {
+    margin-bottom: 0;
+}
+.doc table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.6;
+}
+.doc th,
+.doc td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #e3eae6;
+    text-align: left;
+    vertical-align: top;
+}
+.doc th {
+    font-weight: 600;
+    color: var(--color-ink);
+    border-bottom: 2px solid var(--color-ink);
+}
+.doc img {
+    max-width: 100%;
+    border: 1px solid #e3eae6;
+    border-radius: 10px;
+}
+
+/* Code blocks: a light editor with line numbers. */
+.doc .editor {
+    margin: 0 0 1.4em;
+    border: 1px solid #d5ded9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fbfcfb;
+}
+.doc .editor-bar {
+    padding: 8px 14px;
+    background: #f1f5f3;
+    border-bottom: 1px solid #d5ded9;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #6a7a72;
+}
+.doc .editor pre {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.75;
+    background: none;
+}
+.doc .hl-lntable {
+    display: table;
+    width: 100%;
+    margin: 0;
+    border-spacing: 0;
+    font-size: inherit;
+}
+.doc .hl-lntable td {
+    padding: 0;
+    border: 0;
+}
+.doc .hl-lntd:first-child pre {
+    padding: 14px 10px 14px 16px;
+    text-align: right;
+    color: #a3b2aa;
+    user-select: none;
+}
+.doc .hl-lntd:last-child {
+    width: 100%;
+}
+.doc .hl-lntd:last-child pre {
+    padding: 14px 18px 14px 6px;
+    overflow-x: auto;
+    color: #1d2b24;
+}
+.doc .hl-k,
+.doc .hl-kd,
+.doc .hl-kn,
+.doc .hl-kr,
+.doc .hl-kt,
+.doc .hl-kc {
+    color: #b4361f;
+}
+.doc .hl-s,
+.doc .hl-s1,
+.doc .hl-s2,
+.doc .hl-sb,
+.doc .hl-sc,
+.doc .hl-se,
+.doc .hl-dl {
+    color: #0b6b42;
+}
+.doc .hl-nf,
+.doc .hl-fm,
+.doc .hl-nc,
+.doc .hl-nb {
+    color: #2a5bd7;
+}
+.doc .hl-m,
+.doc .hl-mi,
+.doc .hl-mf,
+.doc .hl-mh {
+    color: #9a5b00;
+}
+.doc .hl-c,
+.doc .hl-c1,
+.doc .hl-cm {
+    color: #8a9a92;
+    font-style: italic;
+}
+.doc .hl-nt,
+.doc .hl-nd,
+.doc .hl-cp {
+    color: #7a3fb4;
+}

@@ -7,6 +7,16 @@ import AiBadge from '../components/AiBadge';
 import Layout from '../components/Layout';
 import type { PluginCard } from '../types';
 
+const pages: Record<string, string> = {
+    tables: 'resources/tables',
+    forms: 'resources/forms',
+    actions: 'resources/actions',
+    dashboards: 'dashboards',
+    permissions: 'permissions',
+    themes: 'panel/themes-and-layout',
+    plugins: 'plugins',
+};
+
 const parts = [
     ['tables', 'Tables', 'Search, sorting, filters, bulk actions; cards on a phone.'],
     ['forms', 'Forms', 'Every common field, uploads, sections, tabs, conditional fields.'],
@@ -171,7 +181,7 @@ export default function Home({ plugins }: { plugins: PluginCard[] }) {
                             {parts.map(([key, name, text]) => (
                                 <a
                                     key={key}
-                                    href={`/docs#${key}`}
+                                    href={`/docs/latest/go/${pages[key]}`}
                                     onMouseEnter={() => setActive(key)}
                                     className={`grid grid-cols-[160px_minmax(0,1fr)_20px] items-baseline gap-4 border-b border-[#dfe6e2] px-4 py-3.5 transition-colors ${
                                         active === key ? 'bg-[#eaf8f1]' : 'bg-white'

@@ -1,6 +1,9 @@
 package bootstrap
 
 import (
+	"context"
+	"time"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -14,6 +17,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	"app/docs"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -50,6 +54,15 @@ func Options() laravel.Options {
 		Schema:     schema.Dumps,
 		Seeders:    seeders.All,
 
+		Ticks: []laravel.Tick{{
+			// The docs come from the Larakit repository: a new tag shows up within the hour.
+			Name:        "docs-sync",
+			Every:       time.Hour,
+			Immediately: true,
+			When:        func(host laravel.Host) bool { return host.IsServer() },
+			Run:         syncDocs,
+		}},
+
 		Commands:  commands.All,
 		Schedule:  commands.Schedule,
 		Listeners: listeners.All,
@@ -65,4 +78,9 @@ func share(r *web.Request) (inertia.Props, error) {
 		"version": "0.2.0",
 		"status":  r.Session().Get("status"),
 	}, nil
+}
+
+func syncDocs(ctx context.Context) error {
+	_, err := docs.Sync(ctx, docs.NewGitHub())
+	return err
 }
