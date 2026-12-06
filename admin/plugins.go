@@ -29,7 +29,7 @@ func withStatus(status string) pluginQuery {
 	}
 }
 
-// Plugins are the plugin directory, at /admin#/catalog ("plugins" is Larakit's
+// Plugins are the plugin directory, at /admin/catalog ("plugins" is Larakit's
 // own name). A plugin shows on the site once it is listed.
 func Plugins() *larakit.Resource[models.Plugin] {
 	setStatus := func(status, done string) func(ctx context.Context, p *models.Plugin) (string, error) {
