@@ -1,7 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import Layout from '../../components/Layout';
-import { codeOf, copyText } from '../../components/copy';
+import { codeOf, copyText, packageManager, pickPackageManager } from '../../components/copy';
 import Search, { shortcutLabel } from '../../components/docs/Search';
 import { address, localeNames, words } from '../../components/docs/words';
 import type { Locale } from '../../components/docs/words';
@@ -312,6 +312,23 @@ function useCopyButtons(root: React.RefObject<HTMLDivElement | null>) {
     }, [root]);
 }
 
+/** Lets the reader pick npm, pnpm or bun once for every terminal block. */
+function usePackageManagerTabs(root: React.RefObject<HTMLDivElement | null>, html: string) {
+    useEffect(() => {
+        pickPackageManager(packageManager(), false);
+    }, [html]);
+    useEffect(() => {
+        const el = root.current;
+        if (!el) return;
+        const onClick = (e: MouseEvent) => {
+            const tab = (e.target as Element).closest<HTMLButtonElement>('button.pm-tab');
+            if (tab?.dataset.pm) pickPackageManager(tab.dataset.pm);
+        };
+        el.addEventListener('click', onClick);
+        return () => el.removeEventListener('click', onClick);
+    }, [root]);
+}
+
 export default function Show(props: Props) {
     const { editions, edition, locale, locales, lang, path, title, html, source, file } = props;
     const nav = props.nav ?? [];
@@ -322,6 +339,7 @@ export default function Show(props: Props) {
     const [menu, setMenu] = useState(false);
     const doc = useRef<HTMLDivElement>(null);
     useCopyButtons(doc);
+    usePackageManagerTabs(doc, html);
 
     useEffect(() => {
         document.documentElement.lang = locale;

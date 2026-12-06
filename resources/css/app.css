@@ -376,6 +376,41 @@ body {
     color: #7a3fb4;
 }
 
+/* A terminal block that runs npm shows its commands for npm, pnpm or bun: the one the reader picked. */
+.doc .pm-code {
+    display: none;
+}
+:root:not([data-pm='pnpm']):not([data-pm='bun']) .doc .pm-code[data-pm='npm'],
+:root[data-pm='pnpm'] .doc .pm-code[data-pm='pnpm'],
+:root[data-pm='bun'] .doc .pm-code[data-pm='bun'] {
+    display: block;
+}
+.doc .pm-tabs {
+    display: inline-flex;
+    gap: 2px;
+}
+.doc .pm-tab {
+    padding: 3px 9px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: #6a7a72;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.doc .pm-tab:hover {
+    color: #1f2a24;
+}
+:root:not([data-pm='pnpm']):not([data-pm='bun']) .doc .pm-tab[data-pm='npm'],
+:root[data-pm='pnpm'] .doc .pm-tab[data-pm='pnpm'],
+:root[data-pm='bun'] .doc .pm-tab[data-pm='bun'] {
+    border-color: #d5ded9;
+    background: #fff;
+    color: #1f2a24;
+}
+
 /* The bar of a code block: its language, and a button that copies the code. */
 .doc .editor-bar {
     display: flex;
