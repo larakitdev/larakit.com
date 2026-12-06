@@ -99,9 +99,9 @@ export function Editor({
 }) {
     return (
         <div
-            className={`flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-line-dark bg-[#0b1712] ${className}`}
+            className={`flex min-w-0 flex-col overflow-hidden rounded-[10px] border border-line-dark bg-code ${className}`}
         >
-            <div className="flex items-stretch justify-between border-b border-line-dark bg-[#0f1f18] font-mono text-xs">
+            <div className="flex items-stretch justify-between border-b border-line-dark bg-code-bar font-mono text-xs">
                 <span className="-mb-px border-r border-b border-r-line-dark border-b-ink-2 bg-ink-2 px-3.5 py-[9px] text-[#d7efe3]">
                     {file}
                 </span>
@@ -117,10 +117,8 @@ export function Editor({
 
 export function Terminal({ command, className = '' }: { command: string; className?: string }) {
     return (
-        <div
-            className={`flex flex-col overflow-hidden rounded-[10px] border border-line-dark bg-[#0b1712] ${className}`}
-        >
-            <div className="flex items-center justify-between border-b border-line-dark bg-[#0f1f18] py-1.5 pr-2 pl-3.5 font-mono text-xs text-[#55705f]">
+        <div className={`flex flex-col overflow-hidden rounded-[10px] border border-line-dark bg-code ${className}`}>
+            <div className="flex items-center justify-between border-b border-line-dark bg-code-bar py-1.5 pr-2 pl-3.5 font-mono text-xs text-[#55705f]">
                 Terminal
                 <CopyButton text={command} />
             </div>

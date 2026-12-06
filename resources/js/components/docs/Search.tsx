@@ -218,10 +218,10 @@ export default function Search({ open, onClose, locale, edition, lang, path }: P
             aria-label={t.searchLabel}
             onClose={onClose}
             onClick={(e) => e.target === dialog.current && onClose()}
-            className="docs-search m-0 mx-auto mt-[min(12vh,96px)] w-[calc(100%-32px)] max-w-[640px] overflow-hidden rounded-xl border border-[#d5ded9] bg-white p-0 text-ink shadow-[0_24px_64px_rgba(12,26,20,0.28)] backdrop:bg-[rgba(12,26,20,0.45)]"
+            className="docs-search m-0 mx-auto mt-[min(12vh,96px)] w-[calc(100%-32px)] max-w-[640px] overflow-hidden rounded-xl border border-line-2 bg-surface p-0 text-fg shadow-[0_24px_64px_rgba(12,26,20,0.28)] backdrop:bg-[rgba(12,26,20,0.45)]"
         >
-            <div className="flex items-center gap-3 border-b border-[#e3eae6] px-4">
-                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 flex-none text-[#7a8a82]">
+            <div className="flex items-center gap-3 border-b border-line px-4">
+                <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 flex-none text-faint">
                     <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
                     <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
@@ -240,9 +240,9 @@ export default function Search({ open, onClose, locale, edition, lang, path }: P
                     onKeyDown={onKeyDown}
                     autoComplete="off"
                     spellCheck={false}
-                    className="h-14 min-w-0 flex-1 border-0 bg-transparent text-[17px] outline-none placeholder:text-[#8a9a92]"
+                    className="h-14 min-w-0 flex-1 border-0 bg-transparent text-[17px] outline-none placeholder:text-faint"
                 />
-                <kbd className="hidden rounded border border-[#d5ded9] px-1.5 py-0.5 font-mono text-[11px] text-[#6a7a72] sm:block">
+                <kbd className="hidden rounded border border-line-2 px-1.5 py-0.5 font-mono text-[11px] text-muted sm:block">
                     Esc
                 </kbd>
             </div>
@@ -262,24 +262,24 @@ export default function Search({ open, onClose, locale, edition, lang, path }: P
                         data-index={i}
                         onMouseMove={() => setActive(i)}
                         onClick={() => go(r)}
-                        className={`cursor-pointer rounded-lg px-3 py-2.5 ${i === active ? 'bg-[#eaf8f1]' : ''}`}
+                        className={`cursor-pointer rounded-lg px-3 py-2.5 ${i === active ? 'bg-tint' : ''}`}
                     >
-                        <div className="truncate text-xs text-[#6a7a72]">{r.title}</div>
-                        <div className={`font-medium ${i === active ? 'text-[#0b6b42]' : 'text-ink'}`}>
+                        <div className="truncate text-xs text-muted">{r.title}</div>
+                        <div className={`font-medium ${i === active ? 'text-link' : 'text-fg'}`}>
                             {marked(r.heading || r.title, terms)}
                         </div>
                         {r.text && (
-                            <div className="mt-0.5 line-clamp-2 text-sm leading-snug text-[#5b6b63]">
+                            <div className="mt-0.5 line-clamp-2 text-sm leading-snug text-muted">
                                 {marked(snippet(r, terms), terms)}
                             </div>
                         )}
                     </li>
                 ))}
             </ul>
-            <div role="status" className={`px-5 text-sm text-[#5b6b63] ${status ? 'pt-1 pb-6' : 'sr-only'}`}>
+            <div role="status" className={`px-5 text-sm text-muted ${status ? 'pt-1 pb-6' : 'sr-only'}`}>
                 {status ?? (query.trim() ? t.results(results.length) : '')}
             </div>
-            <div className="hidden items-center gap-4 border-t border-[#e3eae6] bg-[#f7faf8] px-4 py-2 text-xs text-[#6a7a72] sm:flex">
+            <div className="hidden items-center gap-4 border-t border-line bg-surface-2 px-4 py-2 text-xs text-muted sm:flex">
                 <span>
                     <kbd className="font-mono">↑↓</kbd> {t.toSelect}
                 </span>

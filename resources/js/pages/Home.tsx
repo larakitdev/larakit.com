@@ -73,7 +73,7 @@ function InstallBox() {
         });
     };
     return (
-        <div className="flex h-14 items-center gap-3.5 rounded-[10px] border border-[#2a4a3a] bg-ink-2 pr-2 pl-5 font-mono text-base">
+        <div className="flex h-14 items-center gap-3.5 rounded-[10px] border border-code-line bg-ink-2 pr-2 pl-5 font-mono text-base">
             <span className="text-mint">$</span>
             <span className="flex-1">npx larakit install</span>
             <button
@@ -90,14 +90,14 @@ function InstallBox() {
 
 function Step({ n, title, text, children }: { n: number; title: string; text: string; children: React.ReactNode }) {
     return (
-        <div className="flex min-w-0 flex-col gap-3.5 rounded-xl border-[1.5px] border-ink bg-white p-6">
+        <div className="flex min-w-0 flex-col gap-3.5 rounded-xl border-[1.5px] border-edge bg-surface p-6">
             <div className="flex h-9 items-center gap-3">
-                <span className="grid size-8 flex-none place-items-center rounded-full bg-ink font-mono text-sm font-semibold text-mint">
+                <span className="grid size-8 flex-none place-items-center rounded-full bg-ink font-mono text-sm font-semibold text-mint dark:bg-tint">
                     {n}
                 </span>
                 <h3 className="m-0 text-[21px] font-semibold">{title}</h3>
             </div>
-            <p className="m-0 min-h-[72px] text-[15px] leading-relaxed text-[#4c5c54]">{text}</p>
+            <p className="m-0 min-h-[72px] text-[15px] leading-relaxed text-fg-3">{text}</p>
             <div className="mt-auto h-60">{children}</div>
         </div>
     );
@@ -113,7 +113,7 @@ function DescribeEditor() {
             onClick={() => setLang(value)}
             className={`-mb-px cursor-pointer border-r border-r-line-dark px-3.5 py-[9px] font-mono text-xs ${
                 lang === value
-                    ? 'border-b border-b-[#0b1712] bg-[#0b1712] text-[#d7efe3] shadow-[inset_0_2px_0_#1dbf78]'
+                    ? 'border-b border-b-code bg-code text-[#d7efe3] shadow-[inset_0_2px_0_#1dbf78]'
                     : 'border-b border-b-line-dark text-[#6f8a7c]'
             }`}
         >
@@ -121,8 +121,8 @@ function DescribeEditor() {
         </button>
     );
     return (
-        <div className="flex h-full flex-col overflow-hidden rounded-[10px] border border-line-dark bg-[#0b1712]">
-            <div role="tablist" aria-label="Language" className="flex border-b border-line-dark bg-[#0f1f18]">
+        <div className="flex h-full flex-col overflow-hidden rounded-[10px] border border-line-dark bg-code">
+            <div role="tablist" aria-label="Language" className="flex border-b border-line-dark bg-code-bar">
                 {tab('go', 'admin/admin.go')}
                 {tab('rust', 'src/admin.rs')}
                 <span className="ml-auto flex items-center pr-2">
@@ -165,7 +165,7 @@ export default function Home({ plugins, heroTitle, heroText }: HomeProps) {
                 </div>
             </section>
 
-            <section className="grid-paper border-b border-[#dfe6e2]">
+            <section className="grid-paper border-b border-line">
                 <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-12 px-8 py-24">
                     <div className="min-w-0 flex-[1_1_480px]">
                         <PartsDiagram active={active} onSelect={setActive} />
@@ -176,23 +176,23 @@ export default function Home({ plugins, heroTitle, heroText }: HomeProps) {
                             <br />
                             One panel.
                         </h2>
-                        <p className="m-0 max-w-[520px] text-[17px] leading-[1.65] text-[#44544c]">
+                        <p className="m-0 max-w-[520px] text-[17px] leading-[1.65] text-fg-3">
                             Each block of the mark is a part of the kit. Use the ones you need; every part works the
                             same in Go and in Rust.
                         </p>
-                        <div className="border-t-2 border-ink bg-white" onMouseLeave={() => setActive('')}>
+                        <div className="border-t-2 border-edge bg-surface" onMouseLeave={() => setActive('')}>
                             {parts.map(([key, name, text]) => (
                                 <a
                                     key={key}
                                     href={`/docs/latest/go/${pages[key]}`}
                                     onMouseEnter={() => setActive(key)}
-                                    className={`grid grid-cols-[160px_minmax(0,1fr)_20px] items-baseline gap-4 border-b border-[#dfe6e2] px-4 py-3.5 transition-colors ${
-                                        active === key ? 'bg-[#eaf8f1]' : 'bg-white'
+                                    className={`grid grid-cols-[160px_minmax(0,1fr)_20px] items-baseline gap-4 border-b border-line px-4 py-3.5 transition-colors ${
+                                        active === key ? 'bg-tint' : 'bg-surface'
                                     }`}
                                 >
                                     <span className="text-base font-semibold">{name}</span>
-                                    <span className="text-[15px] text-[#5b6b63]">{text}</span>
-                                    <span aria-hidden="true" className="text-deep">
+                                    <span className="text-[15px] text-muted">{text}</span>
+                                    <span aria-hidden="true" className="text-link">
                                         →
                                     </span>
                                 </a>
@@ -224,7 +224,7 @@ export default function Home({ plugins, heroTitle, heroText }: HomeProps) {
                         title="Open /admin"
                         text="A table with search, a form and its rules, on a phone as well."
                     >
-                        <div className="h-full overflow-hidden rounded-[10px] border border-[#d5ded9] bg-paper">
+                        <div className="h-full overflow-hidden rounded-[10px] border border-line-2 bg-paper">
                             <img
                                 src="/images/table.png"
                                 alt="The posts table in a Larakit panel"
@@ -275,13 +275,13 @@ export default function Home({ plugins, heroTitle, heroText }: HomeProps) {
                         <br />
                         both languages.
                     </h2>
-                    <p className="m-0 text-base leading-relaxed text-[#44544c]">
+                    <p className="m-0 text-base leading-relaxed text-fg-3">
                         Columns, fields, widgets, pages and themes in one package. Plugins marked AI-ready ship a skill,
                         so your AI assistant learns how to use them.
                     </p>
                     <a
                         href="/plugins"
-                        className="mt-2 flex h-12 items-center self-start rounded-lg bg-ink px-[22px] font-semibold text-white"
+                        className="mt-2 flex h-12 items-center self-start rounded-lg bg-fg px-[22px] font-semibold text-surface"
                     >
                         Browse plugins
                     </a>
@@ -290,10 +290,10 @@ export default function Home({ plugins, heroTitle, heroText }: HomeProps) {
                     {plugins.length === 0 && (
                         <a
                             href="https://github.com/larakitdev/larakit/blob/main/docs/plugins.md"
-                            className="flex flex-col gap-2.5 rounded-xl border-[1.5px] border-dashed border-[#9fb5aa] p-5"
+                            className="flex flex-col gap-2.5 rounded-xl border-[1.5px] border-dashed border-line-3 p-5"
                         >
                             <span className="text-lg font-semibold">Write the first one</span>
-                            <span className="text-sm leading-normal text-[#4c5c54]">
+                            <span className="text-sm leading-normal text-fg-3">
                                 The plugin guide shows how a column, field, widget or page becomes a package.
                             </span>
                         </a>
@@ -302,14 +302,14 @@ export default function Home({ plugins, heroTitle, heroText }: HomeProps) {
                         <a
                             key={plugin.slug}
                             href={`/plugins/${plugin.slug}`}
-                            className="flex flex-col gap-2.5 rounded-xl border-[1.5px] border-ink bg-white p-5"
+                            className="flex flex-col gap-2.5 rounded-xl border-[1.5px] border-edge bg-surface p-5"
                         >
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-lg font-semibold">{plugin.name}</span>
                                 {plugin.aiReady && <AiBadge />}
                             </div>
-                            <span className="text-sm leading-normal text-[#4c5c54]">{plugin.summary}</span>
-                            <span className="text-[13px] text-[#5b6b63]">{plugin.languages.join(' · ')}</span>
+                            <span className="text-sm leading-normal text-fg-3">{plugin.summary}</span>
+                            <span className="text-[13px] text-muted">{plugin.languages.join(' · ')}</span>
                         </a>
                     ))}
                 </div>
