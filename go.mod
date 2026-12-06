@@ -5,7 +5,7 @@ go 1.27.3
 ignore ./node_modules
 
 require (
-	github.com/larakitdev/larakit-go v0.4.0
+	github.com/larakitdev/larakit-go v0.0.0
 	go.laravel.com v0.2.0
 )
 
@@ -54,3 +54,5 @@ require (
 	google.golang.org/grpc v1.85.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 )
+
+replace github.com/larakitdev/larakit-go => ../../../../larakit/go

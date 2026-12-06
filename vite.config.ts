@@ -5,6 +5,10 @@ import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
+    // @larakit/* are linked to a local checkout (file:): they are read where they are linked, so they use the
+    // app's React and Inertia, and served as source, so a change to them shows up.
+    resolve: { preserveSymlinks: true },
+    optimizeDeps: { exclude: ['@larakit/core', '@larakit/react'] },
     lint: {
         ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
@@ -27,6 +31,6 @@ export default defineConfig({
     ]),
     server: {
         host: 'localhost',
-        watch: { ignored: ['**/storage/**'] },
+        watch: { ignored: ['**/storage/**', '!**/node_modules/@larakit/**'] },
     },
 });

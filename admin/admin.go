@@ -20,8 +20,8 @@ func Panel() *larakit.Panel {
 			user := models.CurrentUser(r)
 			return user != nil && user.IsAdmin && user.BannedAt == nil
 		},
-		Login: "/login",
-		Logo:  "/images/logo.svg", LogoDark: "/images/logo-dark.svg", Favicon: "/images/icon.svg",
+		Auth: larakit.AppAuth("/login").Logout("/logout"),
+		Logo: "/images/logo.svg", LogoDark: "/images/logo-dark.svg",
 		Theme: larakit.Theme{
 			Preset: "forest",
 			Tokens: map[string]string{"primary": "#0e8a55", "accent": "#1dbf78"},
@@ -41,7 +41,6 @@ func Panel() *larakit.Panel {
 			}
 			return &larakit.Visitor{Name: user.Name, Detail: user.Email}
 		},
-		Logout: auth.Logout,
 		// larakit:roles
 		// larakit:roles end
 	}
