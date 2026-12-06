@@ -264,6 +264,12 @@ var labels = map[string]string{
 	"json": "JSON", "js": "JavaScript", "ts": "TypeScript", "tsx": "TSX", "css": "CSS", "toml": "TOML", "text": "Text",
 }
 
+// copyIcons are the copy button's two faces: two sheets, and a check mark once copied.
+const copyIcons = `<svg class="copy-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">` +
+	`<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>` +
+	`<svg class="copied-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">` +
+	`<path d="m3.5 8.5 3 3 6-7" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+
 var formatter = chromahtml.New(chromahtml.WithClasses(true), chromahtml.WithLineNumbers(true),
 	chromahtml.LineNumbersInTable(true), chromahtml.ClassPrefix("hl-"))
 
@@ -291,9 +297,10 @@ func (c *codeBlocks) render(w util.BufWriter, source []byte, node ast.Node, ente
 	}
 	words := Chrome(c.locale)
 	fmt.Fprintf(w, `<div class="editor" data-lang="%s" data-for="%s"><div class="editor-bar"><span>%s</span>`+
-		`<button type="button" class="copy-code" aria-label="%s" data-done="%s"><span aria-live="polite">%s</span></button></div>`,
+		`<button type="button" class="copy-code" aria-label="%[4]s" title="%[4]s" data-done="%[5]s">`+copyIcons+
+		`<span class="copy-status" aria-live="polite"></span></button></div>`,
 		html.EscapeString(lang), owner, html.EscapeString(label),
-		html.EscapeString(words.CopyCode), html.EscapeString(words.Copied), html.EscapeString(words.Copy))
+		html.EscapeString(words.CopyCode), html.EscapeString(words.Copied))
 	lexer := lexers.Get(lang)
 	if lexer == nil {
 		lexer = lexers.Fallback

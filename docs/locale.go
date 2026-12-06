@@ -59,12 +59,12 @@ func URL(locale, edition, lang, page string) string {
 
 // Words are the few words the server writes into a page.
 type Words struct {
-	Copy, Copied, CopyCode string
+	Copied, CopyCode string
 }
 
 var words = map[string]Words{
-	"en": {Copy: "Copy", Copied: "Copied", CopyCode: "Copy code"},
-	"tr": {Copy: "Kopyala", Copied: "Kopyalandı", CopyCode: "Kodu kopyala"},
+	"en": {Copied: "Copied", CopyCode: "Copy code"},
+	"tr": {Copied: "Kopyalandı", CopyCode: "Kodu kopyala"},
 }
 
 // Chrome is the words of the page around the docs in locale.

@@ -294,16 +294,14 @@ function useCopyButtons(root: React.RefObject<HTMLDivElement | null>) {
             const button = (e.target as Element).closest<HTMLButtonElement>('button.copy-code');
             const editor = button?.closest('.editor');
             if (!button || !editor) return;
-            const label = button.querySelector('span') ?? button;
-            const idle = button.dataset.idle ?? label.textContent ?? '';
-            button.dataset.idle = idle;
+            const status = button.querySelector('.copy-status');
             void copyText(codeOf(editor)).then(() => {
-                label.textContent = button.dataset.done ?? idle;
+                if (status) status.textContent = button.dataset.done ?? '';
                 button.classList.add('is-copied');
                 window.clearTimeout(Number(button.dataset.timer));
                 button.dataset.timer = String(
                     window.setTimeout(() => {
-                        label.textContent = idle;
+                        if (status) status.textContent = '';
                         button.classList.remove('is-copied');
                     }, 2000),
                 );
