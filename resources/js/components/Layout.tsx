@@ -52,11 +52,11 @@ function Account({ user }: { user: SharedProps['user'] }) {
 function Header({ version, user }: { version: string; user: SharedProps['user'] }) {
     return (
         <header className="border-b border-line-dark bg-ink text-[#e7f3ed]">
-            <div className="mx-auto flex h-[68px] max-w-[1280px] items-center gap-8 px-8">
-                <Link href="/" aria-label="Larakit home" className="flex">
+            <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-8 px-4 sm:px-8 md:h-[68px] md:flex-nowrap">
+                <Link href="/" aria-label="Larakit home" className="flex h-[60px] flex-none items-center md:h-auto">
                     <img src="/images/logo-dark.svg" alt="Larakit" className="h-[30px] w-auto" />
                 </Link>
-                <nav className="flex gap-7 text-[15px] font-medium text-[#b6cbc0]">
+                <nav className="order-last -mx-4 flex w-[calc(100%+32px)] gap-7 overflow-x-auto border-t border-line-dark px-4 py-3 text-[15px] font-medium whitespace-nowrap text-[#b6cbc0] sm:-mx-8 sm:w-[calc(100%+64px)] sm:px-8 md:order-none md:mx-0 md:w-auto md:border-0 md:p-0">
                     <a href="/docs" className="hover:text-mint">
                         Docs
                     </a>
@@ -74,12 +74,12 @@ function Header({ version, user }: { version: string; user: SharedProps['user'] 
                 {version && (
                     <a
                         href={`${github}/releases`}
-                        className="rounded border border-[#2a4a3a] px-2 py-1 font-mono text-xs text-mint hover:border-mint"
+                        className="hidden rounded border border-[#2a4a3a] px-2 py-1 font-mono text-xs text-mint hover:border-mint sm:block"
                     >
                         v{version}
                     </a>
                 )}
-                <a href={github} className="text-[15px] font-medium hover:text-mint">
+                <a href={github} className="hidden text-[15px] font-medium hover:text-mint sm:block">
                     GitHub ↗
                 </a>
                 <Account user={user} />
