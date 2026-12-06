@@ -153,3 +153,27 @@ func TestGitHubAlertsBecomeBoxes(t *testing.T) {
 		t.Fatalf("search text: %q", p.Sections[0].Text)
 	}
 }
+
+func TestTerminalBlocksShowEachPackageManager(t *testing.T) {
+	code := "cd app\nnpx larakit@latest install --yes\nnpm install\nnpm install -g larakit\nnpm run build"
+	md := "# T\n\n```bash\n" + code + "\n```\n\n```bash\ngo test ./...\n```\n"
+	p, err := Render(md, Location{Edition: "main", Ref: "main", Locale: "en", Lang: "go", File: "a.md"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for m, want := range map[string]string{
+		"npm":  "cd app\nnpx larakit@latest install --yes\nnpm install\nnpm install -g larakit\nnpm run build",
+		"pnpm": "cd app\npnpm dlx larakit@latest install --yes\npnpm install\npnpm add -g larakit\npnpm run build",
+		"bun":  "cd app\nbunx larakit@latest install --yes\nbun install\nbun add -g larakit\nbun run build",
+	} {
+		if got := managerVariants(code)[m]; got != want {
+			t.Fatalf("%s:\n%s\nwant\n%s", m, got, want)
+		}
+		if !strings.Contains(p.HTML, `<div class="pm-code" data-pm="`+m+`">`) || !strings.Contains(p.HTML, `class="pm-tab" data-pm="`+m+`"`) {
+			t.Fatalf("no %s tab in\n%s", m, p.HTML)
+		}
+	}
+	if strings.Count(p.HTML, `class="pm-tabs"`) != 1 {
+		t.Fatalf("a block without npm got tabs:\n%s", p.HTML)
+	}
+}

@@ -1,7 +1,7 @@
 import { Link, router } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import Layout from '../../components/Layout';
-import { codeOf, copyText } from '../../components/copy';
+import { codeOf, copyText, packageManager, pickPackageManager } from '../../components/copy';
 import Search, { shortcutLabel } from '../../components/docs/Search';
 import { address, localeNames, words } from '../../components/docs/words';
 import type { Locale } from '../../components/docs/words';
@@ -29,8 +29,8 @@ type Props = {
 };
 
 const segment = (on: boolean) =>
-    `flex h-[30px] items-center justify-center rounded-md px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-deep ${
-        on ? 'bg-white text-ink shadow-[0_1px_2px_rgba(12,26,20,0.15)]' : 'text-[#5b6b63] hover:text-ink'
+    `flex h-7 items-center justify-center rounded-md px-3 text-[13px] font-medium focus-visible:outline-2 focus-visible:outline-deep ${
+        on ? 'bg-white text-ink shadow-[0_1px_2px_rgba(12,26,20,0.12)]' : 'text-[#6a7a72] hover:text-ink'
     }`;
 
 function LanguageSwitch({ locale, lang, edition, path }: Pick<Props, 'locale' | 'lang' | 'edition' | 'path'>) {
@@ -48,7 +48,7 @@ function LanguageSwitch({ locale, lang, edition, path }: Pick<Props, 'locale' | 
         <div
             role="group"
             aria-label={words[locale].language}
-            className="grid flex-1 grid-cols-2 rounded-lg bg-[#eef2f0] p-[3px]"
+            className="grid flex-1 grid-cols-2 rounded-lg bg-[#eef2f0] p-0.5"
         >
             {option('go', 'Go')}
             {option('rust', 'Rust')}
@@ -167,7 +167,7 @@ function VersionSelect({
     path,
 }: Pick<Props, 'editions' | 'edition' | 'locale' | 'lang' | 'path'>) {
     return (
-        <label className="flex h-9 items-center rounded-lg border border-[#d5ded9] pr-1 pl-2.5 focus-within:outline-2 focus-within:outline-deep">
+        <label className="flex h-8 items-center rounded-lg border border-[#d5ded9] pr-1 pl-2.5 focus-within:outline-2 focus-within:outline-deep">
             <span className="sr-only">{words[locale].version}</span>
             <select
                 value={edition}
@@ -266,7 +266,7 @@ function OnThisPage({ headings, locale }: { headings: Heading[]; locale: Locale 
     return (
         <nav
             aria-label={words[locale].onThisPage}
-            className="sticky top-[89px] hidden w-[220px] flex-none self-start xl:block"
+            className="sticky top-[89px] hidden w-[240px] flex-none self-start xl:block"
         >
             <p className="m-0 mb-3 text-sm font-semibold">{words[locale].onThisPage}</p>
             <ul className="m-0 flex list-none flex-col gap-2 border-l border-[#e3eae6] p-0 text-sm">
@@ -312,6 +312,23 @@ function useCopyButtons(root: React.RefObject<HTMLDivElement | null>) {
     }, [root]);
 }
 
+/** Lets the reader pick npm, pnpm or bun once for every terminal block. */
+function usePackageManagerTabs(root: React.RefObject<HTMLDivElement | null>, html: string) {
+    useEffect(() => {
+        pickPackageManager(packageManager(), false);
+    }, [html]);
+    useEffect(() => {
+        const el = root.current;
+        if (!el) return;
+        const onClick = (e: MouseEvent) => {
+            const tab = (e.target as Element).closest<HTMLButtonElement>('button.pm-tab');
+            if (tab?.dataset.pm) pickPackageManager(tab.dataset.pm);
+        };
+        el.addEventListener('click', onClick);
+        return () => el.removeEventListener('click', onClick);
+    }, [root]);
+}
+
 export default function Show(props: Props) {
     const { editions, edition, locale, locales, lang, path, title, html, source, file } = props;
     const nav = props.nav ?? [];
@@ -322,6 +339,7 @@ export default function Show(props: Props) {
     const [menu, setMenu] = useState(false);
     const doc = useRef<HTMLDivElement>(null);
     useCopyButtons(doc);
+    usePackageManagerTabs(doc, html);
 
     useEffect(() => {
         document.documentElement.lang = locale;
@@ -345,7 +363,7 @@ export default function Show(props: Props) {
 
     const at = { locale, edition, lang, path };
     const switches = (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
             <LanguageSwitch {...at} />
             <VersionSelect editions={editions} {...at} />
         </div>
@@ -354,7 +372,7 @@ export default function Show(props: Props) {
     return (
         <Layout>
             <div className="sticky top-0 z-20 border-b border-[#e3eae6] bg-white/95 backdrop-blur">
-                <div className="mx-auto flex max-w-[1440px] items-center gap-2 px-4 py-2.5 sm:px-8 lg:px-6">
+                <div className="mx-auto flex max-w-[1760px] items-center gap-2 px-4 py-2.5 sm:px-8 lg:px-6">
                     <button
                         type="button"
                         onClick={() => setMenu((m) => !m)}
@@ -382,6 +400,7 @@ export default function Show(props: Props) {
                         <span className="sr-only sm:not-sr-only">{menu ? t.closeMenu : t.menu}</span>
                     </button>
                     <span className="hidden text-xl font-semibold tracking-[-0.01em] lg:block">{t.docs}</span>
+                    <div className="hidden w-[230px] lg:ml-8 lg:block">{switches}</div>
                     <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
                         <SearchButton
                             locale={locale}
@@ -404,18 +423,14 @@ export default function Show(props: Props) {
                 )}
             </div>
 
-            <div className="mx-auto flex max-w-[1440px] items-stretch">
-                <aside className="hidden w-[290px] flex-none border-r border-[#e3eae6] px-6 pt-7 pb-12 lg:block">
-                    <div className="sticky top-[81px] flex max-h-[calc(100vh-105px)] flex-col">
-                        {switches}
-                        <div className="mt-7 overflow-y-auto pr-1">
-                            <Nav nav={nav} {...at} />
-                        </div>
-                    </div>
+            <div className="mx-auto flex max-w-[1760px] items-stretch">
+                {/* The menu scrolls on its own, and a scroll that reaches its end stays in it. */}
+                <aside className="sticky top-[57px] hidden h-[calc(100dvh-57px)] w-[280px] flex-none self-start overflow-y-auto overscroll-contain border-r border-[#e3eae6] px-6 pt-7 pb-28 lg:block">
+                    <Nav nav={nav} {...at} />
                 </aside>
 
-                <main className="flex min-w-0 flex-1 gap-14 px-4 pt-8 pb-24 sm:px-8 sm:pt-14 lg:px-14">
-                    <article className="min-w-0 flex-1 lg:max-w-[760px]">
+                <main className="flex min-w-0 flex-1 justify-center gap-16 px-4 pt-8 pb-24 sm:px-8 sm:pt-14 lg:px-14">
+                    <article className="min-w-0 flex-1 lg:max-w-[900px]">
                         {!translated && t.notTranslated && (
                             <p
                                 lang={locale}

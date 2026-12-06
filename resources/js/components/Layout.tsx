@@ -54,7 +54,7 @@ function Header({ version, user }: { version: string; user: SharedProps['user'] 
         <header className="border-b border-line-dark bg-ink text-[#e7f3ed]">
             <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-8 px-4 sm:px-8 md:h-[68px] md:flex-nowrap">
                 <Link href="/" aria-label="Larakit home" className="flex h-[60px] flex-none items-center md:h-auto">
-                    <img src="/images/logo-dark.svg" alt="Larakit" className="h-[30px] w-auto" />
+                    <img src="/images/logo-dark.svg" alt="Larakit" className="h-[36px] w-auto" />
                 </Link>
                 <nav className="order-last -mx-4 flex w-[calc(100%+32px)] gap-7 overflow-x-auto border-t border-line-dark px-4 py-3 text-[15px] font-medium whitespace-nowrap text-[#b6cbc0] sm:-mx-8 sm:w-[calc(100%+64px)] sm:px-8 md:order-none md:mx-0 md:w-auto md:border-0 md:p-0">
                     <a href="/docs" className="hover:text-mint">

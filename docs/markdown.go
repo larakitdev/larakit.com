@@ -279,23 +279,49 @@ func (c *codeBlocks) render(w util.BufWriter, source []byte, node ast.Node, ente
 	if label == "" {
 		label = cmpOr(lang, "Code")
 	}
+	var variants map[string]string
+	if label == "Terminal" {
+		variants = managerVariants(strings.TrimRight(code.String(), "\n"))
+	}
+	head := `<span>` + html.EscapeString(label) + `</span>`
+	if variants != nil {
+		// A command that runs npm or npx is shown for each package manager; the page shows the one the reader picked.
+		var tabs strings.Builder
+		for _, m := range Managers {
+			fmt.Fprintf(&tabs, `<button type="button" class="pm-tab" data-pm="%s">%[1]s</button>`, m)
+		}
+		head = `<span class="pm-tabs" role="group" aria-label="` + html.EscapeString(label) + `">` + tabs.String() + `</span>`
+	}
 	words := Chrome(c.locale)
-	fmt.Fprintf(w, `<div class="editor" data-lang="%s" data-for="%s"><div class="editor-bar"><span>%s</span>`+
+	fmt.Fprintf(w, `<div class="editor" data-lang="%s" data-for="%s"><div class="editor-bar">%s`+
 		`<button type="button" class="copy-code" aria-label="%[4]s" title="%[4]s" data-done="%[5]s">`+copyIcons+
 		`<span class="copy-status" aria-live="polite"></span></button></div>`,
-		html.EscapeString(lang), owner, html.EscapeString(label),
+		html.EscapeString(lang), owner, head,
 		html.EscapeString(words.CopyCode), html.EscapeString(words.Copied))
+	if variants == nil {
+		highlight(w, lang, code.String())
+	} else {
+		for _, m := range Managers {
+			fmt.Fprintf(w, `<div class="pm-code" data-pm="%s">`, m)
+			highlight(w, lang, variants[m])
+			_, _ = w.WriteString("</div>")
+		}
+	}
+	_, _ = w.WriteString("</div>\n")
+	return ast.WalkSkipChildren, nil
+}
+
+// highlight writes code with its colors and line numbers.
+func highlight(w util.BufWriter, lang, code string) {
 	lexer := lexers.Get(lang)
 	if lexer == nil {
 		lexer = lexers.Fallback
 	}
-	tokens, err := chroma.Coalesce(lexer).Tokenise(nil, strings.TrimRight(code.String(), "\n"))
+	tokens, err := chroma.Coalesce(lexer).Tokenise(nil, strings.TrimRight(code, "\n"))
 	if err == nil {
 		err = formatter.Format(w, styles.Fallback, tokens)
 	}
 	if err != nil {
-		fmt.Fprintf(w, "<pre>%s</pre>", html.EscapeString(code.String()))
+		fmt.Fprintf(w, "<pre>%s</pre>", html.EscapeString(code))
 	}
-	_, _ = w.WriteString("</div>\n")
-	return ast.WalkSkipChildren, nil
 }
