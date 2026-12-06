@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"html"
 	"path"
-	"regexp"
 	"strings"
 
 	"github.com/alecthomas/chroma/v2"
@@ -21,111 +20,6 @@ import (
 	"github.com/yuin/goldmark/util"
 )
 
-// Languages are the languages a page can be shown in.
-var Languages = []string{"go", "rust"}
-
-// ForLanguage keeps what lang shows and drops what only the other languages
-// show, so a page reads as Go only or Rust only. Code blocks tagged with a
-// language are kept or dropped whole; blocks of anything else, such as bash or
-// json, stay. Prose that fits one language is marked in the docs, on lines of
-// its own or within a line:
-//
-//	<!-- go -->
-//	Text for Go.
-//	<!-- /go -->
-//	in <!-- go -->`admin/admin.go`<!-- /go --><!-- rust -->`src/admin.rs`<!-- /rust -->
-func ForLanguage(markdown, lang string) string {
-	var out strings.Builder
-	var fence, block string
-	skip := false
-	for _, line := range strings.SplitAfter(markdown, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if fence == "" {
-			if name, closing, ok := marker(trimmed); ok {
-				if name != lang {
-					if closing {
-						block = ""
-					} else {
-						block = name
-					}
-				}
-				continue
-			}
-			if block != "" {
-				continue
-			}
-			if strings.HasPrefix(trimmed, "```") || strings.HasPrefix(trimmed, "~~~") {
-				fence = trimmed[:3]
-				info := strings.Fields(strings.TrimLeft(trimmed, "`~"))
-				skip = len(info) > 0 && isLanguage(info[0]) && info[0] != lang
-			}
-			if !skip {
-				out.WriteString(inline(line, lang))
-			}
-			continue
-		}
-		if !skip && block == "" {
-			out.WriteString(line)
-		}
-		if strings.HasPrefix(trimmed, fence) && strings.Trim(trimmed, fence[:1]) == "" {
-			fence, skip = "", false
-		}
-	}
-	return out.String()
-}
-
-var inlineMarker = regexp.MustCompile(`<!--\s*(/?)(go|rust)\s*-->`)
-
-// marker reads a line that is only a language marker, such as <!-- go --> or
-// <!-- /rust -->.
-func marker(line string) (name string, closing, ok bool) {
-	m := inlineMarker.FindStringSubmatch(line)
-	if m == nil || m[0] != line {
-		return "", false, false
-	}
-	return m[2], m[1] == "/", true
-}
-
-// inline drops the parts of a line marked for the other languages, and the
-// markers of lang.
-func inline(line, lang string) string {
-	if !strings.Contains(line, "<!--") {
-		return line
-	}
-	var out strings.Builder
-	other := ""
-	rest := line
-	for {
-		loc := inlineMarker.FindStringSubmatchIndex(rest)
-		if loc == nil {
-			if other == "" {
-				out.WriteString(rest)
-			}
-			return out.String()
-		}
-		if other == "" {
-			out.WriteString(rest[:loc[0]])
-		}
-		name, closing := rest[loc[4]:loc[5]], loc[3] > loc[2]
-		switch {
-		case name != lang && !closing:
-			other = name
-		case name != lang && closing && name == other:
-			other = ""
-		}
-		rest = rest[loc[1]:]
-	}
-}
-
-func isLanguage(name string) bool {
-	for _, l := range Languages {
-		if l == name {
-			return true
-		}
-	}
-	return false
-}
-
 // A Heading is an entry of a page's "On this page" list.
 type Heading struct {
 	ID    string `json:"id"`
@@ -133,26 +27,44 @@ type Heading struct {
 	Level int    `json:"level"`
 }
 
+// A Section is the text under one heading of a page, for search. The text
+// before the first heading has no heading.
+type Section struct {
+	Heading string `json:"h,omitempty"`
+	Anchor  string `json:"a,omitempty"`
+	Text    string `json:"x"`
+}
+
 // Page is a rendered page.
 type Page struct {
 	HTML     string
 	Headings []Heading
+	Sections []Section
 }
 
-// Render turns a page of edition (read from ref) into HTML for lang. Links to
-// other pages point at their address on the site; links out of docs/ and
-// images point at GitHub.
-func Render(markdown, edition, ref, lang, pagePath string) (Page, error) {
+// A Location says where a page is read and shown.
+type Location struct {
+	Edition string // "0.5", or "main"
+	Ref     string // "v0.5.0", or "main"
+	Locale  string // the docs language it is shown in, such as "tr"
+	Lang    string // "go" or "rust"
+	File    string // the file inside docs/, such as "tr/resources/tables.md"
+}
+
+// Render turns a page into HTML for at.Lang. Links to other pages point at
+// their address on the site in at.Locale; links out of docs/ and images point
+// at GitHub.
+func Render(markdown string, at Location) (Page, error) {
 	md := goldmark.New(
 		goldmark.WithExtensions(extension.GFM),
 		goldmark.WithParserOptions(
 			parser.WithAutoHeadingID(),
-			parser.WithASTTransformers(util.Prioritized(&links{edition: edition, ref: ref, lang: lang, dir: path.Dir(pagePath + ".md")}, 100)),
+			parser.WithASTTransformers(util.Prioritized(&links{at: at, dir: path.Dir(at.File)}, 100)),
 		),
-		goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(&codeBlocks{}, 100))),
+		goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(&codeBlocks{locale: at.Locale}, 100))),
 	)
-	source := []byte(ForLanguage(markdown, lang))
-	doc := md.Parser().Parse(text.NewReader(source))
+	source := []byte(ForLanguage(markdown, at.Lang))
+	doc := md.Parser().Parse(text.NewReader(source), parser.WithContext(parser.NewContext(parser.WithIDs(headingIDs()))))
 
 	var headings []Heading
 	var title ast.Node
@@ -166,11 +78,11 @@ func Render(markdown, edition, ref, lang, pagePath string) (Page, error) {
 			return ast.WalkSkipChildren, nil
 		}
 		if h.Level == 2 || h.Level == 3 {
-			id, _ := h.AttributeString("id")
-			headings = append(headings, Heading{ID: fmt.Sprint(string(id.([]byte))), Title: string(h.Text(source)), Level: h.Level})
+			headings = append(headings, Heading{ID: headingID(h), Title: plain(h, source), Level: h.Level})
 		}
 		return ast.WalkSkipChildren, nil
 	})
+	sections := sectionsOf(doc, source)
 
 	if title != nil {
 		// The page shows its title itself.
@@ -181,12 +93,98 @@ func Render(markdown, edition, ref, lang, pagePath string) (Page, error) {
 	if err := md.Renderer().Render(&buf, source, doc); err != nil {
 		return Page{}, err
 	}
-	return Page{HTML: buf.String(), Headings: headings}, nil
+	return Page{HTML: buf.String(), Headings: headings, Sections: sections}, nil
+}
+
+// letters spells the letters of other languages in ASCII, so a Turkish
+// heading such as "Sıralama" gets the anchor "siralama", not "sralama".
+var letters = strings.NewReplacer(
+	"ç", "c", "Ç", "C", "ğ", "g", "Ğ", "G", "ı", "i", "İ", "I", "ö", "o", "Ö", "O", "ş", "s", "Ş", "S", "ü", "u", "Ü", "U",
+	"â", "a", "Â", "A", "î", "i", "Î", "I", "û", "u", "Û", "U",
+)
+
+type asciiIDs struct{ parser.IDs }
+
+func headingIDs() parser.IDs {
+	return asciiIDs{parser.NewContext().IDs()}
+}
+
+func (ids asciiIDs) Generate(value []byte, kind ast.NodeKind) []byte {
+	return ids.IDs.Generate([]byte(letters.Replace(string(value))), kind)
+}
+
+func headingID(h *ast.Heading) string {
+	id, _ := h.AttributeString("id")
+	b, _ := id.([]byte)
+	return string(b)
+}
+
+// sectionsOf splits a page's prose at its h2 and h3 headings. Code blocks are
+// left out: they would make the search index large and match too much.
+func sectionsOf(doc ast.Node, source []byte) []Section {
+	var sections []Section
+	current := Section{}
+	var text strings.Builder
+	flush := func() {
+		current.Text = strings.Join(strings.Fields(text.String()), " ")
+		if current.Text != "" || current.Heading != "" {
+			sections = append(sections, current)
+		}
+		text.Reset()
+	}
+	for n := doc.FirstChild(); n != nil; n = n.NextSibling() {
+		switch n := n.(type) {
+		case *ast.Heading:
+			if n.Level == 1 {
+				continue
+			}
+			if n.Level <= 3 {
+				flush()
+				current = Section{Heading: plain(n, source), Anchor: headingID(n)}
+				continue
+			}
+		case *ast.FencedCodeBlock, *ast.CodeBlock, *ast.HTMLBlock, *ast.ThematicBreak:
+			continue
+		}
+		text.WriteString(plain(n, source))
+		text.WriteString(" ")
+	}
+	flush()
+	return sections
+}
+
+// plain is the text of a node, without its markup.
+func plain(node ast.Node, source []byte) string {
+	var b strings.Builder
+	_ = ast.Walk(node, func(n ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			if n.Type() == ast.TypeBlock {
+				b.WriteString(" ")
+			}
+			return ast.WalkContinue, nil
+		}
+		switch n := n.(type) {
+		case *ast.FencedCodeBlock, *ast.CodeBlock, *ast.HTMLBlock, *ast.RawHTML:
+			return ast.WalkSkipChildren, nil
+		case *ast.Text:
+			b.Write(n.Segment.Value(source))
+			if n.SoftLineBreak() || n.HardLineBreak() {
+				b.WriteString(" ")
+			}
+		case *ast.String:
+			b.Write(n.Value)
+		case *ast.AutoLink:
+			b.Write(n.Label(source))
+		}
+		return ast.WalkContinue, nil
+	})
+	return strings.TrimSpace(b.String())
 }
 
 // links points the links and images of a page where they work on the site.
 type links struct {
-	edition, ref, lang, dir string
+	at  Location
+	dir string
 }
 
 func (l *links) Transform(doc *ast.Document, _ text.Reader, _ parser.Context) {
@@ -199,21 +197,19 @@ func (l *links) Transform(doc *ast.Document, _ text.Reader, _ parser.Context) {
 			dest := string(n.Destination)
 			if page, ok := pageOf(l.dir, dest); ok {
 				target, anchor, _ := strings.Cut(page, "#")
-				url := fmt.Sprintf("/docs/%s/%s", l.edition, l.lang)
-				if target != "" {
-					url += "/" + target
-				}
+				_, target = SplitLocale(target)
+				url := URL(l.at.Locale, l.at.Edition, l.at.Lang, target)
 				if anchor != "" {
 					url += "#" + anchor
 				}
 				n.Destination = []byte(url)
 			} else if isRelative(dest) {
-				n.Destination = []byte(outside(l.dir, dest, l.ref))
+				n.Destination = []byte(outside(l.dir, dest, l.at.Ref))
 			}
 		case *ast.Image:
 			if dest := string(n.Destination); isRelative(dest) {
 				n.Destination = []byte(fmt.Sprintf("https://raw.githubusercontent.com/%s/%s/%s",
-					Repository, l.ref, path.Join("docs", l.dir, dest)))
+					Repository, l.at.Ref, path.Join("docs", l.dir, dest)))
 			}
 		}
 		return ast.WalkContinue, nil
@@ -253,17 +249,19 @@ func outside(dir, dest, ref string) string {
 	return fmt.Sprintf("https://github.com/%s/blob/%s/%s", Repository, ref, path.Join("docs", dir, dest))
 }
 
-// codeBlocks draws a fenced code block as an editor: a bar with the language,
-// line numbers and highlighted code.
-type codeBlocks struct{}
+// codeBlocks draws a fenced code block as an editor: a bar with the language
+// and a copy button, line numbers and highlighted code.
+type codeBlocks struct {
+	locale string
+}
 
 func (c *codeBlocks) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 	reg.Register(ast.KindFencedCodeBlock, c.render)
 }
 
 var labels = map[string]string{
-	"go": "Go", "rust": "Rust", "bash": "Terminal", "sh": "Terminal", "json": "JSON",
-	"js": "JavaScript", "css": "CSS", "text": "Text",
+	"go": "Go", "rust": "Rust", "bash": "Terminal", "sh": "Terminal", "shell": "Terminal", "console": "Terminal",
+	"json": "JSON", "js": "JavaScript", "ts": "TypeScript", "tsx": "TSX", "css": "CSS", "toml": "TOML", "text": "Text",
 }
 
 var formatter = chromahtml.New(chromahtml.WithClasses(true), chromahtml.WithLineNumbers(true),
@@ -274,7 +272,14 @@ func (c *codeBlocks) render(w util.BufWriter, source []byte, node ast.Node, ente
 		return ast.WalkContinue, nil
 	}
 	n := node.(*ast.FencedCodeBlock)
-	lang := string(n.Language(source))
+	info := ""
+	if n.Info != nil {
+		info = string(n.Info.Value(source))
+	}
+	lang, owner := "", fenceLanguage(info)
+	if first := infoWord.FindString(info); first != "" {
+		lang = cmpOr(aliases[strings.ToLower(first)], strings.ToLower(first))
+	}
 	var code bytes.Buffer
 	for i := 0; i < n.Lines().Len(); i++ {
 		line := n.Lines().At(i)
@@ -284,7 +289,11 @@ func (c *codeBlocks) render(w util.BufWriter, source []byte, node ast.Node, ente
 	if label == "" {
 		label = cmpOr(lang, "Code")
 	}
-	fmt.Fprintf(w, `<div class="editor"><div class="editor-bar">%s</div>`, html.EscapeString(label))
+	words := Chrome(c.locale)
+	fmt.Fprintf(w, `<div class="editor" data-lang="%s" data-for="%s"><div class="editor-bar"><span>%s</span>`+
+		`<button type="button" class="copy-code" aria-label="%s" data-done="%s"><span aria-live="polite">%s</span></button></div>`,
+		html.EscapeString(lang), owner, html.EscapeString(label),
+		html.EscapeString(words.CopyCode), html.EscapeString(words.Copied), html.EscapeString(words.Copy))
 	lexer := lexers.Get(lang)
 	if lexer == nil {
 		lexer = lexers.Fallback
