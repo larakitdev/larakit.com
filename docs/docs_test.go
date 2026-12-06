@@ -132,3 +132,24 @@ func TestPagesKeepTheLocaleAndLeaveOutReadmeTranslations(t *testing.T) {
 		t.Fatalf("nav %s\nsearch %s", nav, search)
 	}
 }
+
+func TestGitHubAlertsBecomeBoxes(t *testing.T) {
+	md := "# T\n\n> [!NOTE]\n> Larakit is in **beta**.\n\n> [!warning]\n>\n> Back up first.\n\n> [!NOTE] not an alert\n\n> Just a quote.\n"
+	p, err := Render(md, Location{Edition: "main", Ref: "main", Locale: "tr", Lang: "go", File: "tr/a.md"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`<blockquote class="alert alert-note"><p class="alert-title">Not</p>` + "\n<p>Larakit is in <strong>beta</strong>.</p>",
+		`<blockquote class="alert alert-warning"><p class="alert-title">Uyarı</p>` + "\n<p>Back up first.</p>",
+		"<blockquote>\n<p>[!NOTE] not an alert</p>",
+		"<blockquote>\n<p>Just a quote.</p>",
+	} {
+		if !strings.Contains(p.HTML, want) {
+			t.Fatalf("missing %q in\n%s", want, p.HTML)
+		}
+	}
+	if !strings.Contains(p.Sections[0].Text, "Not Larakit is in beta.") {
+		t.Fatalf("search text: %q", p.Sections[0].Text)
+	}
+}

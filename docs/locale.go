@@ -60,11 +60,16 @@ func URL(locale, edition, lang, page string) string {
 // Words are the few words the server writes into a page.
 type Words struct {
 	Copied, CopyCode string
+	Alerts           map[string]string // the titles of GitHub's alert boxes, by kind
 }
 
 var words = map[string]Words{
-	"en": {Copied: "Copied", CopyCode: "Copy code"},
-	"tr": {Copied: "Kopyalandı", CopyCode: "Kodu kopyala"},
+	"en": {Copied: "Copied", CopyCode: "Copy code", Alerts: map[string]string{
+		"note": "Note", "tip": "Tip", "important": "Important", "warning": "Warning", "caution": "Caution",
+	}},
+	"tr": {Copied: "Kopyalandı", CopyCode: "Kodu kopyala", Alerts: map[string]string{
+		"note": "Not", "tip": "İpucu", "important": "Önemli", "warning": "Uyarı", "caution": "Dikkat",
+	}},
 }
 
 // Chrome is the words of the page around the docs in locale.

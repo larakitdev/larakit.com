@@ -59,7 +59,8 @@ func Render(markdown string, at Location) (Page, error) {
 		goldmark.WithExtensions(extension.GFM),
 		goldmark.WithParserOptions(
 			parser.WithAutoHeadingID(),
-			parser.WithASTTransformers(util.Prioritized(&links{at: at, dir: path.Dir(at.File)}, 100)),
+			parser.WithASTTransformers(util.Prioritized(&links{at: at, dir: path.Dir(at.File)}, 100),
+				util.Prioritized(&alerts{locale: at.Locale}, 100)),
 		),
 		goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(&codeBlocks{locale: at.Locale}, 100))),
 	)
