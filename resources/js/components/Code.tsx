@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CopyButton } from './CopyButton';
 
 export type Lang = 'go' | 'rust' | 'json';
 
@@ -104,7 +105,10 @@ export function Editor({
                 <span className="-mb-px border-r border-b border-r-line-dark border-b-ink-2 bg-ink-2 px-3.5 py-[9px] text-[#d7efe3]">
                     {file}
                 </span>
-                <span className="flex items-center px-3.5 text-[#55705f]">{label ?? labels[lang]}</span>
+                <span className="flex items-center gap-2.5 pr-2 pl-3.5 text-[#55705f]">
+                    {label ?? labels[lang]}
+                    <CopyButton text={code} />
+                </span>
             </div>
             <CodeBody code={code} lang={lang} size={size} />
         </div>
@@ -116,8 +120,9 @@ export function Terminal({ command, className = '' }: { command: string; classNa
         <div
             className={`flex flex-col overflow-hidden rounded-[10px] border border-line-dark bg-[#0b1712] ${className}`}
         >
-            <div className="border-b border-line-dark bg-[#0f1f18] px-3.5 py-[9px] font-mono text-xs text-[#55705f]">
+            <div className="flex items-center justify-between border-b border-line-dark bg-[#0f1f18] py-1.5 pr-2 pl-3.5 font-mono text-xs text-[#55705f]">
                 Terminal
+                <CopyButton text={command} />
             </div>
             <pre className="m-0 flex-1 px-[18px] py-4 font-mono text-sm leading-[1.75] text-[#d7efe3]">
                 <span className="text-[#8fe3b8]">$</span> {command}

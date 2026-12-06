@@ -2,6 +2,8 @@ import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import heroMark from '../../images/hero.svg?raw';
 import { CodeBody, Editor, Terminal } from '../components/Code';
+import { CopyButton } from '../components/CopyButton';
+import { copyText } from '../components/copy';
 import PartsDiagram from '../components/home/PartsDiagram';
 import AiBadge from '../components/AiBadge';
 import Layout from '../components/Layout';
@@ -65,7 +67,7 @@ const h2 = 'm-0 text-[44px] leading-[1.05] font-semibold tracking-[-0.02em]';
 function InstallBox() {
     const [copied, setCopied] = useState(false);
     const copy = () => {
-        void navigator.clipboard.writeText('npx larakit install').then(() => {
+        void copyText('npx larakit install').then(() => {
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
         });
@@ -77,9 +79,10 @@ function InstallBox() {
             <button
                 type="button"
                 onClick={copy}
-                className="h-10 cursor-pointer rounded-md bg-green px-3.5 text-[13px] font-semibold text-ink"
+                aria-label="Copy the install command"
+                className="h-10 cursor-pointer rounded-md bg-green px-3.5 text-[13px] font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint"
             >
-                {copied ? 'Copied' : 'Copy'}
+                <span aria-live="polite">{copied ? 'Copied' : 'Copy'}</span>
             </button>
         </div>
     );
@@ -122,6 +125,9 @@ function DescribeEditor() {
             <div role="tablist" aria-label="Language" className="flex border-b border-line-dark bg-[#0f1f18]">
                 {tab('go', 'admin/admin.go')}
                 {tab('rust', 'src/admin.rs')}
+                <span className="ml-auto flex items-center pr-2">
+                    <CopyButton text={lang === 'go' ? describeGo : describeRust} />
+                </span>
             </div>
             <CodeBody code={lang === 'go' ? describeGo : describeRust} lang={lang} size={12} />
         </div>
