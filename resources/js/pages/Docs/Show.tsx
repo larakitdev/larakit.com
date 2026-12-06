@@ -383,7 +383,7 @@ export default function Show(props: Props) {
                         </svg>
                         <span className="sr-only sm:not-sr-only">{menu ? t.closeMenu : t.menu}</span>
                     </button>
-                    <span className="hidden text-sm font-semibold lg:block">{t.docs}</span>
+                    <span className="hidden text-xl font-semibold tracking-[-0.01em] lg:block">{t.docs}</span>
                     <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
                         <SearchButton
                             locale={locale}
