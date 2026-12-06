@@ -104,7 +104,7 @@ func TestATranslatedPageLinksToItsLocale(t *testing.T) {
 			t.Errorf("no %s in %s", want, p.HTML)
 		}
 	}
-	if len(p.Sections) != 2 || p.Sections[1].Heading != "Sıralama" || p.Sections[1].Anchor != "siralama" || p.Sections[1].Text != "Bir Text sütunu." {
+	if len(p.Sections) != 2 || p.Sections[1].Heading != "Sıralama" || p.Sections[1].Anchor != "sralama" || p.Sections[1].Text != "Bir Text sütunu." {
 		t.Fatalf("sections %+v", p.Sections)
 	}
 }

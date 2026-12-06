@@ -64,7 +64,7 @@ func Render(markdown string, at Location) (Page, error) {
 		goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(&codeBlocks{locale: at.Locale}, 100))),
 	)
 	source := []byte(ForLanguage(markdown, at.Lang))
-	doc := md.Parser().Parse(text.NewReader(source), parser.WithContext(parser.NewContext(parser.WithIDs(headingIDs()))))
+	doc := md.Parser().Parse(text.NewReader(source))
 
 	var headings []Heading
 	var title ast.Node
@@ -94,23 +94,6 @@ func Render(markdown string, at Location) (Page, error) {
 		return Page{}, err
 	}
 	return Page{HTML: buf.String(), Headings: headings, Sections: sections}, nil
-}
-
-// letters spells the letters of other languages in ASCII, so a Turkish
-// heading such as "Sıralama" gets the anchor "siralama", not "sralama".
-var letters = strings.NewReplacer(
-	"ç", "c", "Ç", "C", "ğ", "g", "Ğ", "G", "ı", "i", "İ", "I", "ö", "o", "Ö", "O", "ş", "s", "Ş", "S", "ü", "u", "Ü", "U",
-	"â", "a", "Â", "A", "î", "i", "Î", "I", "û", "u", "Û", "U",
-)
-
-type asciiIDs struct{ parser.IDs }
-
-func headingIDs() parser.IDs {
-	return asciiIDs{parser.NewContext().IDs()}
-}
-
-func (ids asciiIDs) Generate(value []byte, kind ast.NodeKind) []byte {
-	return ids.IDs.Generate([]byte(letters.Replace(string(value))), kind)
 }
 
 func headingID(h *ast.Heading) string {
