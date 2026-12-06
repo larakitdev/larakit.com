@@ -21,7 +21,7 @@ func TestEditionsKeepTheNewestPatchOfEachMinor(t *testing.T) {
 const page = "# Title\n\nIntro.\n\n## Setup\n\n```go\nfunc Go() {}\n```\n\n```rust\nfn rust() {}\n```\n\n```bash\nnpx larakit install\n```\n\nSee [tables](../resources/tables.md#sorting) and [protocol](../../protocol/README.md).\n"
 
 func TestAPageShowsOneLanguage(t *testing.T) {
-	p, err := Render(page, "0.2", "v0.2.0", "go", "getting-started/first-screen")
+	p, err := Render(page, Location{Edition: "0.2", Ref: "v0.2.0", Locale: "en", Lang: "go", File: "getting-started/first-screen.md"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,22 +43,92 @@ func TestAPageShowsOneLanguage(t *testing.T) {
 }
 
 func TestNavReadsTheReadme(t *testing.T) {
-	nav := Nav("# Docs\n\n## Getting started\n\n- [Introduction](getting-started/introduction.md): what.\n- [Protocol](../protocol/README.md): json.\n", "main")
+	nav := Nav("# Docs\n\n## Getting started\n\n- [Introduction](getting-started/introduction.md): what.\n- [Protocol](../protocol/README.md): json.\n", Location{Edition: "main", Ref: "main", Locale: "en", Lang: "go", File: "README.md"})
 	if len(nav) != 1 || nav[0].Items[0].Page != "getting-started/introduction" || !strings.HasSuffix(nav[0].Items[1].Href, "/blob/main/protocol/README.md") {
 		t.Fatalf("nav %+v", nav)
 	}
 }
 
-const marked = "Intro.\n\n<!-- go -->\nIn `admin/admin.go`.\n\n| Go | table |\n<!-- /go -->\n<!-- rust -->\nIn `src/admin.rs`.\n<!-- /rust -->\n\nUse <!-- go -->`Panel()`<!-- /go --><!-- rust -->`panel()`<!-- /rust --> in a test.\n\n```bash\n<!-- go -->\n```\n"
+const marked = "Intro.\n\n<!-- go -->\nIn `admin/admin.go`.\n\n| Go | table |\n<!-- /go -->\n<!-- rust -->\nIn `src/admin.rs`.\n<!-- /rust -->\n\nUse <!-- go -->`Panel()`<!-- /go --><!-- rust -->`panel()`<!-- /rust --> in a test.\n\n```bash\n<!-- go -->\ngo get x\n<!-- /go -->\n<!-- rust -->\ncargo add x\n<!-- /rust -->\n```\n"
 
 func TestMarkedProseShowsOneLanguage(t *testing.T) {
 	cases := map[string]string{
-		"go":   "Intro.\n\nIn `admin/admin.go`.\n\n| Go | table |\n\nUse `Panel()` in a test.\n\n```bash\n<!-- go -->\n```\n",
-		"rust": "Intro.\n\nIn `src/admin.rs`.\n\nUse `panel()` in a test.\n\n```bash\n<!-- go -->\n```\n",
+		"go":   "Intro.\n\nIn `admin/admin.go`.\n\n| Go | table |\n\nUse `Panel()` in a test.\n\n```bash\ngo get x\n```\n",
+		"rust": "Intro.\n\nIn `src/admin.rs`.\n\nUse `panel()` in a test.\n\n```bash\ncargo add x\n```\n",
 	}
 	for lang, want := range cases {
 		if got := ForLanguage(marked, lang); got != want {
 			t.Errorf("%s:\n%q\nwant\n%q", lang, got, want)
 		}
+	}
+}
+
+func TestTheOtherLanguageNeverShows(t *testing.T) {
+	cases := map[string]string{
+		"a mark across lines":        "Use <!-- rust -->`cargo`\nand more<!-- /rust --> here.\n",
+		"marks in any case":          "<!--RUST-->\ncargo\n<!-- /Rust -->\nhere\n",
+		"a fence with more info":     "```rust,ignore\ncargo\n```\nhere\n",
+		"a fence naming a language":  "```bash rust\ncargo add larakit\n```\nhere\n",
+		"a longer fence":             "````rust\n```\ncargo\n```\n````\nhere\n",
+		"a fence inside a mark":      "<!-- rust -->\n```toml\n<!-- go -->\ncargo\n```\n<!-- /rust -->\nhere\n",
+		"a mark inside another mark": "<!-- rust -->\n<!-- rust -->\ncargo\n<!-- /rust -->\ncargo\n<!-- /rust -->\nhere\n",
+		"a mark left open":           "here\n<!-- rust -->\ncargo\n",
+	}
+	for name, markdown := range cases {
+		got := ForLanguage(markdown, "go")
+		if strings.Contains(got, "cargo") || !strings.Contains(got, "here") {
+			t.Errorf("%s: %q", name, got)
+		}
+	}
+}
+
+func TestCheckMarkersFindsMarksLeftOpen(t *testing.T) {
+	got := CheckMarkers("<!-- go -->\nx\n<!-- /rust -->\n```bash\n<!-- rust -->\n```\n")
+	if len(got) != 3 {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestATranslatedPageLinksToItsLocale(t *testing.T) {
+	markdown := "# Tablolar\n\nBkz. [formlar](forms.md#alanlar), [protokol](../../../protocol/README.md) ve ![x](../../images/a.png).\n\n## Sıralama\n\nBir `Text` sütunu.\n"
+	p, err := Render(markdown, Location{Edition: "0.5", Ref: "v0.5.0", Locale: "tr", Lang: "rust", File: "tr/resources/tables.md"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`href="/tr/docs/0.5/rust/resources/forms#alanlar"`,
+		`href="https://github.com/larakitdev/larakit/blob/v0.5.0/protocol/README.md"`,
+		`src="https://raw.githubusercontent.com/larakitdev/larakit/v0.5.0/docs/images/a.png"`,
+	} {
+		if !strings.Contains(p.HTML, want) {
+			t.Errorf("no %s in %s", want, p.HTML)
+		}
+	}
+	if len(p.Sections) != 2 || p.Sections[1].Heading != "Sıralama" || p.Sections[1].Anchor != "siralama" || p.Sections[1].Text != "Bir Text sütunu." {
+		t.Fatalf("sections %+v", p.Sections)
+	}
+}
+
+func TestPagesKeepTheLocaleAndLeaveOutReadmeTranslations(t *testing.T) {
+	pages := Pages(map[string][]byte{
+		"README.md":             []byte("# Docs\n\n## Start\n\n- [Install](install.md)\n"),
+		"install.md":            []byte("# Install\n"),
+		"tr/install.md":         []byte("# Kurulum\n"),
+		"readme/README.de.md":   []byte("# Larakit\n"),
+		"tr/readme/README.x.md": []byte("# Larakit\n"),
+	})
+	var got []string
+	for _, p := range pages {
+		got = append(got, p.Locale+":"+p.Path+":"+p.Title)
+	}
+	if strings.Join(got, ",") != "en::Docs,en:install:Install,tr:install:Kurulum" {
+		t.Fatalf("pages %v", got)
+	}
+	nav, search, err := Index(pages, Edition{Name: "0.5", Ref: "v0.5.0"}, "tr", "go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(nav), `"page":"install"`) || !strings.Contains(string(search), `"t":"Kurulum"`) || !strings.Contains(string(search), `"t":"Docs"`) {
+		t.Fatalf("nav %s\nsearch %s", nav, search)
 	}
 }
