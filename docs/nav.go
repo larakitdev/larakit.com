@@ -2,6 +2,7 @@ package docs
 
 import (
 	"bufio"
+	"path"
 	"regexp"
 	"strings"
 )
@@ -22,11 +23,12 @@ type Item struct {
 
 var navLink = regexp.MustCompile(`^\s*[-*]\s+\[([^\]]+)\]\(([^)]+)\)`)
 
-// Nav reads the menu from docs/README.md: each "## " heading is a group, and
-// each list item that starts with a link is one of its items.
-func Nav(readme, ref string) []Group {
+// Nav reads the menu from a README for at.Lang: each "## " heading is a group,
+// and each list item that starts with a link is one of its items.
+func Nav(readme string, at Location) []Group {
+	dir := path.Dir(at.File)
 	var groups []Group
-	sc := bufio.NewScanner(strings.NewReader(readme))
+	sc := bufio.NewScanner(strings.NewReader(ForLanguage(readme, at.Lang)))
 	for sc.Scan() {
 		line := sc.Text()
 		if name, ok := strings.CutPrefix(line, "## "); ok {
@@ -38,10 +40,10 @@ func Nav(readme, ref string) []Group {
 			continue
 		}
 		item := Item{Title: m[1]}
-		if page, ok := pageOf("", m[2]); ok {
-			item.Page = page
+		if page, ok := pageOf(dir, m[2]); ok {
+			_, item.Page = SplitLocale(page)
 		} else {
-			item.Href = outside("", m[2], ref)
+			item.Href = outside(dir, m[2], at.Ref)
 		}
 		last := &groups[len(groups)-1]
 		last.Items = append(last.Items, item)

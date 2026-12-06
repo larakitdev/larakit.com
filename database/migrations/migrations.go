@@ -10,4 +10,5 @@ var All = []db.Migration{
 	{Name: "2026_12_05_000001_create_docs_tables", Run: createDocsTables},
 	{Name: "2026_12_05_000002_add_developers_and_content", Run: addDevelopersAndContent},
 	{Name: "2026_12_05_000003_keep_the_team_in_the_panel", Run: keepTheTeamInThePanel},
+	{Name: "2026_12_06_000000_read_the_docs_in_more_languages", Run: readTheDocsInMoreLanguages},
 }

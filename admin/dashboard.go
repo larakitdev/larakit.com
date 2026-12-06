@@ -17,7 +17,7 @@ import (
 func Dashboard() []*larakit.Widget {
 	return []*larakit.Widget{
 		larakit.Stats("overview", "Overview", overview),
-		larakit.ColumnChart("sent", "Plugins sent, last 8 weeks", sentPerWeek).Link("All plugins", "#/catalog"),
+		larakit.ColumnChart("sent", "Plugins sent, last 8 weeks", sentPerWeek).Link("All plugins", "catalog"),
 		larakit.List("waiting", "Waiting for review", 6,
 			func(_ context.Context, q *model.Builder[models.Plugin]) *model.Builder[models.Plugin] {
 				return q.WhereEq("status", "pending").OrderBy("created_at")

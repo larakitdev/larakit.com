@@ -1,6 +1,8 @@
 @import 'tailwindcss';
+@import '@larakit/react/theme.css';
 
 @source '../js';
+@source '../../node_modules/@larakit/react/src';
 
 @source not '../../storage';
 
@@ -153,7 +155,7 @@ body {
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--color-ink);
-    scroll-margin-top: 24px;
+    scroll-margin-top: 80px;
 }
 .doc h3 {
     margin: 2em 0 0.5em;
@@ -161,7 +163,7 @@ body {
     line-height: 1.3;
     font-weight: 600;
     color: var(--color-ink);
-    scroll-margin-top: 24px;
+    scroll-margin-top: 80px;
 }
 .doc h4 {
     margin: 1.6em 0 0.4em;
@@ -214,6 +216,44 @@ body {
 .doc blockquote > :last-child {
     margin-bottom: 0;
 }
+.doc .alert {
+    --alert: #0969da;
+    border-left-color: var(--alert);
+    background: color-mix(in srgb, var(--alert) 6%, white);
+}
+.doc .alert-tip {
+    --alert: var(--color-deep);
+}
+.doc .alert-important {
+    --alert: #8250df;
+}
+.doc .alert-warning {
+    --alert: #9a6700;
+}
+.doc .alert-caution {
+    --alert: #cf222e;
+}
+.doc .alert-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: var(--alert);
+}
+.doc .alert-title::before {
+    content: '';
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm6.5-.25A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+.doc .alert-warning .alert-title::before,
+.doc .alert-caution .alert-title::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'/%3E%3C/svg%3E");
+}
 .doc table {
     display: block;
     overflow-x: auto;
@@ -248,7 +288,6 @@ body {
     background: #fbfcfb;
 }
 .doc .editor-bar {
-    padding: 8px 14px;
     background: #f1f5f3;
     border-bottom: 1px solid #d5ded9;
     font-family: var(--font-mono);
@@ -258,13 +297,18 @@ body {
 .doc .editor pre {
     margin: 0;
     font-family: var(--font-mono);
-    font-size: 13.5px;
+    font-size: 13px;
     line-height: 1.75;
     background: none;
 }
+/* A long line scrolls the code sideways; the line numbers stay in place. */
+.doc .editor > .hl-chroma {
+    overflow-x: auto;
+}
 .doc .hl-lntable {
     display: table;
-    width: 100%;
+    width: auto;
+    min-width: 100%;
     margin: 0;
     border-spacing: 0;
     font-size: inherit;
@@ -272,6 +316,11 @@ body {
 .doc .hl-lntable td {
     padding: 0;
     border: 0;
+}
+.doc .hl-lntd:first-child {
+    position: sticky;
+    left: 0;
+    background: #fbfcfb;
 }
 .doc .hl-lntd:first-child pre {
     padding: 14px 10px 14px 16px;
@@ -284,7 +333,6 @@ body {
 }
 .doc .hl-lntd:last-child pre {
     padding: 14px 18px 14px 6px;
-    overflow-x: auto;
     color: #1d2b24;
 }
 .doc .hl-k,
@@ -326,4 +374,100 @@ body {
 .doc .hl-nd,
 .doc .hl-cp {
     color: #7a3fb4;
+}
+
+/* The bar of a code block: its language, and a button that copies the code. */
+.doc .editor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 6px 5px 14px;
+}
+.copy-code {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid #d5ded9;
+    border-radius: 6px;
+    background: #fff;
+    color: #4c5c54;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        color 0.15s,
+        border-color 0.15s,
+        background-color 0.15s;
+}
+.copy-code svg {
+    width: 15px;
+    height: 15px;
+}
+.copy-code .copied-icon,
+.copy-code.is-copied .copy-icon {
+    display: none;
+}
+.copy-code.is-copied .copied-icon {
+    display: block;
+}
+.copy-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.copy-code:hover {
+    color: var(--color-ink);
+    border-color: #b8c7bf;
+}
+.copy-code:focus-visible {
+    outline: 2px solid var(--color-deep);
+    outline-offset: 1px;
+}
+.copy-code.is-copied {
+    color: #0b6b42;
+    border-color: #9fd9bc;
+    background: #eaf8f1;
+}
+/* On the dark code windows of the home page. */
+.copy-code-dark {
+    border-color: var(--color-line-dark);
+    background: #13241c;
+    color: #8fb3a1;
+}
+.copy-code-dark:hover {
+    color: #d7efe3;
+    border-color: #2f5040;
+}
+.copy-code-dark:focus-visible {
+    outline-color: var(--color-mint);
+}
+.copy-code-dark.is-copied {
+    color: var(--color-mint);
+    border-color: #2f5040;
+    background: #13241c;
+}
+
+/* The docs search: matches in the results. */
+.docs-search mark {
+    background: #d4f5e4;
+    color: inherit;
+    border-radius: 2px;
+}
+.docs-search[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 640px) {
+    .doc .editor pre {
+        font-size: 13.5px;
+    }
 }

@@ -5,6 +5,8 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 
+	appdocs "app/docs"
+
 	"app/handlers/account"
 	"app/handlers/content"
 	"app/handlers/docs"
@@ -16,10 +18,15 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", home.Show)
-	route.Get("/docs", docs.Index)
-	route.Get("/docs/{name}", docs.Short)
-	route.Get("/docs/{edition}/{lang}", docs.Show)
-	route.Get("/docs/{edition}/{lang}/{page...}", docs.Show)
+	// The docs in English at /docs/..., and in every other locale under its
+	// own prefix, such as /tr/docs/....
+	for _, prefix := range docsPrefixes() {
+		route.Get(prefix+"/docs", docs.Index)
+		route.Get(prefix+"/docs/{name}", docs.Short)
+		route.Get(prefix+"/docs/{edition}/{lang}", docs.Show)
+		route.Get(prefix+"/docs/{edition}/{lang}/search.json", docs.Search)
+		route.Get(prefix+"/docs/{edition}/{lang}/{page...}", docs.Show)
+	}
 	route.Get("/plugins", plugins.Index)
 	route.Get("/plugins/{plugin}", plugins.Show)
 	route.Get("/blog", content.Blog)
@@ -38,4 +45,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 	// Pages written in the panel, such as /brand, after the files in public/.
 	// Every other path is a 404.
 	route.Fallback(content.Page)
+}
+
+func docsPrefixes() []string {
+	prefixes := []string{""}
+	for _, locale := range appdocs.Locales[1:] {
+		prefixes = append(prefixes, "/"+locale)
+	}
+	return prefixes
 }

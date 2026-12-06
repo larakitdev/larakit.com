@@ -1,15 +1,23 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { Link, router } from '@inertiajs/react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Layout from '../../components/Layout';
+import { codeOf, copyText } from '../../components/copy';
+import Search, { shortcutLabel } from '../../components/docs/Search';
+import { address, localeNames, words } from '../../components/docs/words';
+import type { Locale } from '../../components/docs/words';
 
 type Item = { title: string; page?: string; href?: string };
 type Group = { name: string; items: Item[] | null };
 type Heading = { id: string; title: string; level: number };
+type Lang = 'go' | 'rust';
 
 type Props = {
     editions: { name: string; ref: string }[];
     edition: string;
-    lang: 'go' | 'rust';
+    locale: Locale;
+    locales: Locale[];
+    translated: Locale[] | null;
+    lang: Lang;
     path: string;
     title: string;
     description: string;
@@ -20,32 +28,222 @@ type Props = {
     file: string;
 };
 
-function address(edition: string, lang: string, page: string) {
-    return `/docs/${edition}/${lang}${page ? `/${page}` : ''}`;
-}
+const segment = (on: boolean) =>
+    `flex h-[30px] items-center justify-center rounded-md px-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-deep ${
+        on ? 'bg-white text-ink shadow-[0_1px_2px_rgba(12,26,20,0.15)]' : 'text-[#5b6b63] hover:text-ink'
+    }`;
 
-function LanguageSwitch({ lang, edition, path }: Pick<Props, 'lang' | 'edition' | 'path'>) {
-    const option = (value: 'go' | 'rust', label: string) => (
+function LanguageSwitch({ locale, lang, edition, path }: Pick<Props, 'locale' | 'lang' | 'edition' | 'path'>) {
+    const option = (value: Lang, label: string) => (
         <Link
-            href={`${address(edition, value, path)}${typeof window === 'undefined' ? '' : window.location.hash}`}
+            href={`${address(locale, edition, value, path)}${typeof window === 'undefined' ? '' : window.location.hash}`}
             preserveScroll
             aria-current={lang === value ? 'true' : undefined}
-            className={`flex h-[30px] items-center justify-center rounded-md text-sm font-semibold ${
-                lang === value ? 'bg-white text-ink shadow-[0_1px_2px_rgba(12,26,20,0.15)]' : 'text-[#5b6b63]'
-            }`}
+            className={segment(lang === value)}
         >
             {label}
         </Link>
     );
     return (
-        <div role="group" aria-label="Language" className="grid flex-1 grid-cols-2 rounded-lg bg-[#eef2f0] p-[3px]">
+        <div
+            role="group"
+            aria-label={words[locale].language}
+            className="grid flex-1 grid-cols-2 rounded-lg bg-[#eef2f0] p-[3px]"
+        >
             {option('go', 'Go')}
             {option('rust', 'Rust')}
         </div>
     );
 }
 
-function OnThisPage({ headings }: { headings: Heading[] }) {
+function Flag({ locale }: { locale: Locale }) {
+    const clip = useId();
+    if (locale === 'tr') {
+        return (
+            <svg aria-hidden="true" viewBox="0 0 30 20" className="h-3.5 w-[21px] flex-none rounded-[2px]">
+                <rect width="30" height="20" fill="#e30a17" />
+                <circle cx="11.25" cy="10" r="5" fill="#fff" />
+                <circle cx="12.5" cy="10" r="4" fill="#e30a17" />
+                <path fill="#fff" d="m14.6 10 3.92-1.27-2.42 3.33V7.94l2.42 3.33z" transform="rotate(-18 16.4 10)" />
+            </svg>
+        );
+    }
+    return (
+        <svg aria-hidden="true" viewBox="0 0 60 40" className="h-3.5 w-[21px] flex-none rounded-[2px]">
+            <clipPath id={clip}>
+                <path d="M0 0h60v40H0z" />
+            </clipPath>
+            <g clipPath={`url(#${clip})`}>
+                <path fill="#012169" d="M0 0h60v40H0z" />
+                <path stroke="#fff" strokeWidth="8" d="m0 0 60 40m0-40L0 40" />
+                <path stroke="#c8102e" strokeWidth="3" d="m0 0 60 40m0-40L0 40" />
+                <path stroke="#fff" strokeWidth="12" d="M30 0v40M0 20h60" />
+                <path stroke="#c8102e" strokeWidth="7" d="M30 0v40M0 20h60" />
+            </g>
+        </svg>
+    );
+}
+
+/** The docs language: a button with the current flag that opens the others. */
+function LocaleSelect({
+    locale,
+    locales,
+    lang,
+    edition,
+    path,
+}: Pick<Props, 'locale' | 'locales' | 'lang' | 'edition' | 'path'>) {
+    const [open, setOpen] = useState(false);
+    const root = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!open) return;
+        const away = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+        const esc = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setOpen(false);
+                root.current?.querySelector('button')?.focus();
+            }
+        };
+        document.addEventListener('mousedown', away);
+        document.addEventListener('keydown', esc);
+        return () => {
+            document.removeEventListener('mousedown', away);
+            document.removeEventListener('keydown', esc);
+        };
+    }, [open]);
+    useEffect(() => setOpen(false), [locale]);
+
+    return (
+        <div ref={root} className="relative flex-none">
+            <button
+                type="button"
+                onClick={() => setOpen((o) => !o)}
+                aria-expanded={open}
+                aria-controls="docs-locales"
+                aria-label={`${words[locale].docsLanguage}: ${localeNames[locale]}`}
+                className="flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-[#d5ded9] bg-white pr-2 pl-2.5 text-sm font-semibold hover:border-[#b8c7bf] focus-visible:outline-2 focus-visible:outline-deep"
+            >
+                <Flag locale={locale} />
+                {locale.toUpperCase()}
+                <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3 text-[#6a7a72]">
+                    <path d="m3 4.5 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+            </button>
+            {open && (
+                <ul
+                    id="docs-locales"
+                    aria-label={words[locale].docsLanguage}
+                    className="absolute top-[calc(100%+6px)] right-0 z-30 m-0 w-44 list-none rounded-lg border border-[#d5ded9] bg-white p-1 shadow-[0_12px_32px_rgba(12,26,20,0.16)]"
+                >
+                    {locales.map((value) => (
+                        <li key={value}>
+                            <Link
+                                href={address(value, edition, lang, path)}
+                                lang={value}
+                                hrefLang={value}
+                                aria-current={locale === value ? 'true' : undefined}
+                                className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-deep ${
+                                    locale === value
+                                        ? 'bg-[#eaf8f1] font-semibold text-[#0b6b42]'
+                                        : 'text-ink hover:bg-[#f3f6f4]'
+                                }`}
+                            >
+                                <Flag locale={value} />
+                                <span className="w-6 font-semibold">{value.toUpperCase()}</span>
+                                <span className="text-[#5b6b63]">{localeNames[value]}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
+function VersionSelect({
+    editions,
+    edition,
+    locale,
+    lang,
+    path,
+}: Pick<Props, 'editions' | 'edition' | 'locale' | 'lang' | 'path'>) {
+    return (
+        <label className="flex h-9 items-center rounded-lg border border-[#d5ded9] pr-1 pl-2.5 focus-within:outline-2 focus-within:outline-deep">
+            <span className="sr-only">{words[locale].version}</span>
+            <select
+                value={edition}
+                onChange={(e) => router.visit(address(locale, e.target.value, lang, path))}
+                className="cursor-pointer border-0 bg-transparent font-mono text-[13px] text-ink outline-none"
+            >
+                {editions.map((e) => (
+                    <option key={e.name} value={e.name}>
+                        {e.name}
+                    </option>
+                ))}
+            </select>
+        </label>
+    );
+}
+
+function SearchButton({ locale, onOpen, className = '' }: { locale: Locale; onOpen: () => void; className?: string }) {
+    return (
+        <button
+            type="button"
+            onClick={onOpen}
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Meta+K Control+K"
+            className={`flex h-9 cursor-pointer items-center gap-2.5 rounded-lg border border-[#d5ded9] bg-white px-3 text-left text-sm text-[#6a7a72] hover:border-[#b8c7bf] focus-visible:outline-2 focus-visible:outline-deep ${className}`}
+        >
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 flex-none">
+                <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+                <path d="m13 13 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span className="flex-1">{words[locale].searchDocs}</span>
+            <kbd className="hidden rounded border border-[#d5ded9] px-1.5 font-mono text-[11px] sm:block">
+                {shortcutLabel()}
+            </kbd>
+        </button>
+    );
+}
+
+function Nav({
+    nav,
+    locale,
+    edition,
+    lang,
+    path,
+}: { nav: Group[] } & Pick<Props, 'locale' | 'edition' | 'lang' | 'path'>) {
+    return (
+        <nav aria-label={words[locale].docs} className="flex flex-col gap-5 text-[15px]">
+            {nav.map((group) => (
+                <div key={group.name} className="flex flex-col gap-0.5">
+                    <span className="pt-1 pb-1.5 font-semibold">{group.name}</span>
+                    {(group.items ?? []).map((item) =>
+                        item.page !== undefined ? (
+                            <Link
+                                key={item.title}
+                                href={address(locale, edition, lang, item.page)}
+                                aria-current={item.page === path ? 'page' : undefined}
+                                className={`rounded-md px-3 py-1.5 ${
+                                    item.page === path
+                                        ? 'bg-[#eaf8f1] font-medium text-[#0b6b42]'
+                                        : 'text-[#4c5c54] hover:text-ink'
+                                }`}
+                            >
+                                {item.title}
+                            </Link>
+                        ) : (
+                            <a key={item.title} href={item.href} className="px-3 py-1.5 text-[#4c5c54] hover:text-ink">
+                                {item.title} ↗
+                            </a>
+                        ),
+                    )}
+                </div>
+            ))}
+        </nav>
+    );
+}
+
+function OnThisPage({ headings, locale }: { headings: Heading[]; locale: Locale }) {
     const [current, setCurrent] = useState('');
     useEffect(() => {
         const seen = new IntersectionObserver(
@@ -66,8 +264,11 @@ function OnThisPage({ headings }: { headings: Heading[] }) {
 
     if (headings.length === 0) return null;
     return (
-        <nav aria-label="On this page" className="sticky top-8 hidden w-[220px] flex-none self-start xl:block">
-            <p className="m-0 mb-3 text-sm font-semibold">On this page</p>
+        <nav
+            aria-label={words[locale].onThisPage}
+            className="sticky top-[89px] hidden w-[220px] flex-none self-start xl:block"
+        >
+            <p className="m-0 mb-3 text-sm font-semibold">{words[locale].onThisPage}</p>
             <ul className="m-0 flex list-none flex-col gap-2 border-l border-[#e3eae6] p-0 text-sm">
                 {headings.map((h) => (
                     <li key={h.id} className={h.level === 3 ? 'pl-7' : 'pl-4'}>
@@ -84,95 +285,169 @@ function OnThisPage({ headings }: { headings: Heading[] }) {
     );
 }
 
+/** Copies a code block when its button is pressed, and says so for a moment. */
+function useCopyButtons(root: React.RefObject<HTMLDivElement | null>) {
+    useEffect(() => {
+        const el = root.current;
+        if (!el) return;
+        const onClick = (e: MouseEvent) => {
+            const button = (e.target as Element).closest<HTMLButtonElement>('button.copy-code');
+            const editor = button?.closest('.editor');
+            if (!button || !editor) return;
+            const status = button.querySelector('.copy-status');
+            void copyText(codeOf(editor)).then(() => {
+                if (status) status.textContent = button.dataset.done ?? '';
+                button.classList.add('is-copied');
+                window.clearTimeout(Number(button.dataset.timer));
+                button.dataset.timer = String(
+                    window.setTimeout(() => {
+                        if (status) status.textContent = '';
+                        button.classList.remove('is-copied');
+                    }, 2000),
+                );
+            });
+        };
+        el.addEventListener('click', onClick);
+        return () => el.removeEventListener('click', onClick);
+    }, [root]);
+}
+
 export default function Show(props: Props) {
-    const { editions, edition, lang, path, title, description, html, source, file } = props;
+    const { editions, edition, locale, locales, lang, path, title, html, source, file } = props;
     const nav = props.nav ?? [];
     const headings = props.headings ?? [];
-    const language = lang === 'go' ? 'Go' : 'Rust';
+    const t = words[locale];
+    const translated = (props.translated ?? []).includes(locale);
+    const [searching, setSearching] = useState(false);
+    const [menu, setMenu] = useState(false);
+    const doc = useRef<HTMLDivElement>(null);
+    useCopyButtons(doc);
+
+    useEffect(() => {
+        document.documentElement.lang = locale;
+        return () => {
+            document.documentElement.lang = 'en';
+        };
+    }, [locale]);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                setSearching(true);
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, []);
+
+    useEffect(() => setMenu(false), [path, lang, locale, edition]);
+
+    const at = { locale, edition, lang, path };
+    const switches = (
+        <div className="flex items-center gap-2">
+            <LanguageSwitch {...at} />
+            <VersionSelect editions={editions} {...at} />
+        </div>
+    );
 
     return (
         <Layout>
-            <Head title={`${title} · ${language} · Larakit ${edition}`}>
-                {description && <meta name="description" content={description} />}
-            </Head>
+            <div className="sticky top-0 z-20 border-b border-[#e3eae6] bg-white/95 backdrop-blur">
+                <div className="mx-auto flex max-w-[1440px] items-center gap-2 px-4 py-2.5 sm:px-8 lg:px-6">
+                    <button
+                        type="button"
+                        onClick={() => setMenu((m) => !m)}
+                        aria-expanded={menu}
+                        aria-controls="docs-menu"
+                        className="flex h-9 flex-none cursor-pointer items-center gap-2 rounded-lg border border-[#d5ded9] px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-deep lg:hidden"
+                    >
+                        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
+                            {menu ? (
+                                <path
+                                    d="m5 5 10 10M15 5 5 15"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                />
+                            ) : (
+                                <path
+                                    d="M3 6h14M3 10h14M3 14h14"
+                                    stroke="currentColor"
+                                    strokeWidth="1.8"
+                                    strokeLinecap="round"
+                                />
+                            )}
+                        </svg>
+                        <span className="sr-only sm:not-sr-only">{menu ? t.closeMenu : t.menu}</span>
+                    </button>
+                    <span className="hidden text-xl font-semibold tracking-[-0.01em] lg:block">{t.docs}</span>
+                    <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+                        <SearchButton
+                            locale={locale}
+                            onOpen={() => setSearching(true)}
+                            className="w-full min-w-0 sm:max-w-[300px]"
+                        />
+                        <LocaleSelect locales={locales} {...at} />
+                    </div>
+                </div>
+                {menu && (
+                    <div
+                        id="docs-menu"
+                        className="max-h-[calc(100vh-57px)] overflow-y-auto border-t border-[#e3eae6] px-4 pt-4 pb-8 sm:px-8"
+                    >
+                        <div className="max-w-[420px]">{switches}</div>
+                        <div className="mt-6">
+                            <Nav nav={nav} {...at} />
+                        </div>
+                    </div>
+                )}
+            </div>
+
             <div className="mx-auto flex max-w-[1440px] items-stretch">
                 <aside className="hidden w-[290px] flex-none border-r border-[#e3eae6] px-6 pt-7 pb-12 lg:block">
-                    <div className="sticky top-6 flex max-h-[calc(100vh-48px)] flex-col">
-                        <div className="flex items-center gap-2">
-                            <LanguageSwitch lang={lang} edition={edition} path={path} />
-                            <label className="flex h-9 items-center rounded-lg border border-[#d5ded9] pr-1 pl-2.5">
-                                <span className="sr-only">Version</span>
-                                <select
-                                    value={edition}
-                                    onChange={(e) => router.visit(address(e.target.value, lang, path))}
-                                    className="cursor-pointer border-0 bg-transparent font-mono text-[13px] text-ink outline-none"
-                                >
-                                    {editions.map((e) => (
-                                        <option key={e.name} value={e.name}>
-                                            {e.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </label>
+                    <div className="sticky top-[81px] flex max-h-[calc(100vh-105px)] flex-col">
+                        {switches}
+                        <div className="mt-7 overflow-y-auto pr-1">
+                            <Nav nav={nav} {...at} />
                         </div>
-                        <nav
-                            aria-label="Documentation"
-                            className="mt-7 flex flex-col gap-5 overflow-y-auto pr-1 text-[15px]"
-                        >
-                            {nav.map((group) => (
-                                <div key={group.name} className="flex flex-col gap-0.5">
-                                    <span className="pt-1 pb-1.5 font-semibold">{group.name}</span>
-                                    {(group.items ?? []).map((item) =>
-                                        item.page !== undefined ? (
-                                            <Link
-                                                key={item.title}
-                                                href={address(edition, lang, item.page)}
-                                                aria-current={item.page === path ? 'page' : undefined}
-                                                className={`rounded-md px-3 py-1.5 ${
-                                                    item.page === path
-                                                        ? 'bg-[#eaf8f1] font-medium text-[#0b6b42]'
-                                                        : 'text-[#4c5c54] hover:text-ink'
-                                                }`}
-                                            >
-                                                {item.title}
-                                            </Link>
-                                        ) : (
-                                            <a
-                                                key={item.title}
-                                                href={item.href}
-                                                className="px-3 py-1.5 text-[#4c5c54] hover:text-ink"
-                                            >
-                                                {item.title} ↗
-                                            </a>
-                                        ),
-                                    )}
-                                </div>
-                            ))}
-                        </nav>
                     </div>
                 </aside>
 
-                <main className="flex min-w-0 flex-1 gap-14 px-8 pt-14 pb-24 lg:px-14">
+                <main className="flex min-w-0 flex-1 gap-14 px-4 pt-8 pb-24 sm:px-8 sm:pt-14 lg:px-14">
                     <article className="min-w-0 flex-1 lg:max-w-[760px]">
-                        {edition === 'main' && (
-                            <p className="m-0 mb-6 rounded-lg border border-[#f0d9a8] bg-[#fdf6e7] px-4 py-3 text-sm text-[#7a5300]">
-                                These are the docs of the next release. Pick a version above for what is out today.
+                        {!translated && t.notTranslated && (
+                            <p
+                                lang={locale}
+                                className="m-0 mb-6 rounded-lg border border-[#cfe3f7] bg-[#eef6fd] px-4 py-3 text-sm text-[#1d4f80]"
+                            >
+                                {t.notTranslated}
                             </p>
                         )}
-                        <h1 className="m-0 mb-5 text-[44px] leading-[1.1] font-semibold tracking-[-0.02em]">{title}</h1>
-                        <div className="doc" dangerouslySetInnerHTML={{ __html: html }} />
+                        {edition === 'main' && (
+                            <p className="m-0 mb-6 rounded-lg border border-[#f0d9a8] bg-[#fdf6e7] px-4 py-3 text-sm text-[#7a5300]">
+                                {t.nextRelease}
+                            </p>
+                        )}
+                        <div lang={translated ? locale : 'en'}>
+                            <h1 className="m-0 mb-5 text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] break-words sm:text-[44px] sm:leading-[1.1]">
+                                {title}
+                            </h1>
+                            <div ref={doc} className="doc" dangerouslySetInnerHTML={{ __html: html }} />
+                        </div>
                         <div className="mt-14 flex flex-wrap justify-between gap-4 border-t border-[#e3eae6] pt-5 text-sm text-[#5b6b63]">
                             <a href={source} className="font-medium text-deep">
-                                {edition === 'main' ? 'Edit this page on GitHub' : 'View this page on GitHub'}
+                                {edition === 'main' ? t.edit : t.view}
                             </a>
-                            <span className="font-mono text-xs">
+                            <span className="font-mono text-xs break-all">
                                 {file} · {editions.find((e) => e.name === edition)?.ref}
                             </span>
                         </div>
                     </article>
-                    <OnThisPage headings={headings} />
+                    <OnThisPage headings={headings} locale={locale} />
                 </main>
             </div>
+            <Search open={searching} onClose={() => setSearching(false)} {...at} />
         </Layout>
     );
 }
