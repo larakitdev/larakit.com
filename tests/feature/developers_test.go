@@ -41,7 +41,8 @@ func TestDevelopersCannotOpenThePanel(t *testing.T) {
 		}
 	}
 
-	client.NewBrowser().ActingAs(&dev).Get("/admin").AssertRedirect("/login")
+	client.NewBrowser().Get("/admin").AssertRedirect("/login")
+	client.NewBrowser().ActingAs(&dev).Get("/admin").AssertForbidden()
 	client.NewBrowser().ActingAs(&admin).Get("/admin").AssertOK()
 }
 
