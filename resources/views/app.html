@@ -7,6 +7,18 @@
         <link rel="icon" href="/images/icon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <meta name="theme-color" content="#0c1a14">
+        <script>
+            // The site's light or dark theme, set before the page is drawn so it never flashes. The panel at /admin
+            // has a theme of its own.
+            (function () {
+                try {
+                    if (location.pathname.indexOf('/admin') === 0) return;
+                    var picked = localStorage.getItem('larakit-site-theme');
+                    var dark = picked === 'dark' || (picked !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+                    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+                } catch (e) {}
+            })();
+        </script>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link rel="stylesheet" href="https://fonts.bunny.net/css?family=ibm-plex-sans:400,500,600,700|ibm-plex-mono:400,500,600">
         {{viteReactRefresh}}

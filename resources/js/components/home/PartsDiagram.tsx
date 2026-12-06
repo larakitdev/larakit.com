@@ -57,7 +57,7 @@ export default function PartsDiagram({ active, onSelect }: Props) {
                             d={leader.d}
                             fill="none"
                             strokeWidth="1"
-                            stroke={s === 'on' ? '#0e8a55' : '#9fb5aa'}
+                            style={{ stroke: s === 'on' ? 'var(--link)' : 'var(--line-3)' }}
                         />
                         <text
                             className="part-label"
@@ -66,7 +66,7 @@ export default function PartsDiagram({ active, onSelect }: Props) {
                             textAnchor={leader.anchor}
                             fontSize="17"
                             fontWeight="600"
-                            fill={s === 'on' ? '#0e8a55' : s === 'dim' ? '#8a9a92' : '#0c1a14'}
+                            style={{ fill: s === 'on' ? 'var(--link)' : s === 'dim' ? 'var(--faint)' : 'var(--fg)' }}
                         >
                             {leader.name}
                         </text>

@@ -15,8 +15,86 @@
     --color-mint: #6be8ac;
     --color-green: #1dbf78;
     --color-deep: #0e8a55;
-    --color-paper: #f3f6f4;
 }
+
+/* The colors of the page between the dark header and footer, light or dark: html[data-theme] picks them. ink, mint,
+   green and line-dark stay the same in both, for the header, the footer and the dark code windows. */
+@theme inline {
+    --color-fg: var(--fg);
+    --color-fg-2: var(--fg-2);
+    --color-fg-3: var(--fg-3);
+    --color-muted: var(--muted);
+    --color-faint: var(--faint);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-surface-3: var(--surface-3);
+    --color-paper: var(--paper);
+    --color-line: var(--line);
+    --color-line-2: var(--line-2);
+    --color-line-3: var(--line-3);
+    --color-edge: var(--edge);
+    --color-link: var(--link);
+    --color-tint: var(--tint);
+    --color-tint-line: var(--tint-line);
+    --color-code: var(--code);
+    --color-code-bar: var(--code-bar);
+    --color-code-line: var(--code-line);
+}
+
+:root {
+    color-scheme: light;
+    --fg: #0c1a14;
+    --fg-2: #33433b;
+    --fg-3: #44544c;
+    --muted: #5b6b63;
+    --faint: #8a9a92;
+    --surface: #ffffff;
+    --surface-2: #fbfcfb;
+    --surface-3: #f1f5f3;
+    --paper: #f3f6f4;
+    --line: #e3eae6;
+    --line-2: #d5ded9;
+    --line-3: #b8c7bf;
+    --edge: #0c1a14;
+    --link: #0e8a55;
+    --tint: #eaf8f1;
+    --tint-line: #bfe8d3;
+    --mark: #d4f5e4;
+    --code: #0b1712;
+    --code-bar: #0f1f18;
+    --code-line: #2a4a3a;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    /* Neutral grays: green stays for links, badges and code, not for the ground. */
+    --color-ink: #0b0c0e;
+    --color-ink-2: #151619;
+    --color-line-dark: #26282c;
+    --fg: #ececee;
+    --fg-2: #c8cacf;
+    --fg-3: #aeb1b7;
+    --muted: #8c9097;
+    --faint: #666a71;
+    --surface: #111214;
+    --surface-2: #151619;
+    --surface-3: #1b1c20;
+    --paper: #131417;
+    --line: #25272b;
+    --line-2: #2e3035;
+    --line-3: #44474e;
+    --edge: #4a4d54;
+    --link: #5fdca0;
+    --tint: #14271e;
+    --tint-line: #1f4a35;
+    --mark: #1f4a35;
+    --code: #0d0e10;
+    --code-bar: #17181b;
+    --code-line: #303237;
+}
+
+/* Tailwind's dark: variant follows the site's theme, not the system's. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Every page starts and ends dark (header, footer), so pulling past either end
    shows the same dark color instead of white, and the bounce is turned off. */
@@ -26,14 +104,14 @@ html {
 }
 
 body {
-    color: var(--color-ink);
+    color: var(--fg);
     background: var(--color-ink);
 }
 
 .grid-paper {
     background-color: var(--color-paper);
     background-image:
-        linear-gradient(#e3eae6 1px, transparent 1px), linear-gradient(90deg, #e3eae6 1px, transparent 1px);
+        linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
     background-size: 32px 32px;
 }
 
@@ -82,7 +160,7 @@ body {
 .readme {
     font-size: 16px;
     line-height: 1.7;
-    color: #24342c;
+    color: var(--fg-2);
 }
 .readme h1,
 .readme h2,
@@ -90,7 +168,7 @@ body {
     margin: 1.6em 0 0.6em;
     line-height: 1.2;
     font-weight: 600;
-    color: var(--color-ink);
+    color: var(--fg);
 }
 .readme h1 {
     font-size: 30px;
@@ -112,13 +190,13 @@ body {
     list-style: revert;
 }
 .readme a {
-    color: var(--color-deep);
+    color: var(--link);
     text-decoration: underline;
 }
 .readme code {
     font-family: var(--font-mono);
     font-size: 0.9em;
-    background: #eef3f0;
+    background: var(--surface-3);
     padding: 0.1em 0.35em;
     border-radius: 4px;
 }
@@ -127,7 +205,7 @@ body {
     padding: 16px 18px;
     overflow-x: auto;
     border-radius: 10px;
-    background: #0b1712;
+    background: var(--code);
     color: #d7efe3;
 }
 .readme pre code {
@@ -143,7 +221,7 @@ body {
 .doc {
     font-size: 17px;
     line-height: 1.8;
-    color: #33433b;
+    color: var(--fg-2);
 }
 .doc > :first-child {
     margin-top: 0;
@@ -154,7 +232,7 @@ body {
     line-height: 1.2;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: var(--color-ink);
+    color: var(--fg);
     scroll-margin-top: 80px;
 }
 .doc h3 {
@@ -162,14 +240,14 @@ body {
     font-size: 20px;
     line-height: 1.3;
     font-weight: 600;
-    color: var(--color-ink);
+    color: var(--fg);
     scroll-margin-top: 80px;
 }
 .doc h4 {
     margin: 1.6em 0 0.4em;
     font-size: 17px;
     font-weight: 600;
-    color: var(--color-ink);
+    color: var(--fg);
 }
 .doc p,
 .doc ul,
@@ -187,30 +265,30 @@ body {
     margin: 0.25em 0;
 }
 .doc a {
-    color: var(--color-deep);
+    color: var(--link);
     text-decoration: underline;
-    text-decoration-color: rgba(14, 138, 85, 0.35);
+    text-decoration-color: color-mix(in srgb, var(--link) 35%, transparent);
     text-underline-offset: 3px;
 }
 .doc a:hover {
     text-decoration-color: currentColor;
 }
 .doc strong {
-    color: var(--color-ink);
+    color: var(--fg);
     font-weight: 600;
 }
 .doc :not(pre) > code {
     font-family: var(--font-mono);
     font-size: 0.86em;
-    background: #eef3f0;
+    background: var(--surface-3);
     padding: 0.12em 0.4em;
     border-radius: 4px;
-    color: var(--color-ink);
+    color: var(--fg);
 }
 .doc blockquote {
     padding: 12px 16px;
     border-left: 3px solid var(--color-green);
-    background: #f3f8f5;
+    background: var(--surface-3);
     border-radius: 0 8px 8px 0;
 }
 .doc blockquote > :last-child {
@@ -219,10 +297,10 @@ body {
 .doc .alert {
     --alert: #0969da;
     border-left-color: var(--alert);
-    background: color-mix(in srgb, var(--alert) 6%, white);
+    background: color-mix(in srgb, var(--alert) 7%, var(--surface));
 }
 .doc .alert-tip {
-    --alert: var(--color-deep);
+    --alert: var(--link);
 }
 .doc .alert-important {
     --alert: #8250df;
@@ -264,35 +342,35 @@ body {
 .doc th,
 .doc td {
     padding: 9px 14px;
-    border-bottom: 1px solid #e3eae6;
+    border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
 }
 .doc th {
     font-weight: 600;
-    color: var(--color-ink);
-    border-bottom: 2px solid var(--color-ink);
+    color: var(--fg);
+    border-bottom: 2px solid var(--fg);
 }
 .doc img {
     max-width: 100%;
-    border: 1px solid #e3eae6;
+    border: 1px solid var(--line);
     border-radius: 10px;
 }
 
 /* Code blocks: a light editor with line numbers. */
 .doc .editor {
     margin: 0 0 1.4em;
-    border: 1px solid #d5ded9;
+    border: 1px solid var(--line-2);
     border-radius: 10px;
     overflow: hidden;
-    background: #fbfcfb;
+    background: var(--surface-2);
 }
 .doc .editor-bar {
-    background: #f1f5f3;
-    border-bottom: 1px solid #d5ded9;
+    background: var(--surface-3);
+    border-bottom: 1px solid var(--line-2);
     font-family: var(--font-mono);
     font-size: 12px;
-    color: #6a7a72;
+    color: var(--muted);
 }
 .doc .editor pre {
     margin: 0;
@@ -320,12 +398,12 @@ body {
 .doc .hl-lntd:first-child {
     position: sticky;
     left: 0;
-    background: #fbfcfb;
+    background: var(--surface-2);
 }
 .doc .hl-lntd:first-child pre {
     padding: 14px 10px 14px 16px;
     text-align: right;
-    color: #a3b2aa;
+    color: var(--faint);
     user-select: none;
 }
 .doc .hl-lntd:last-child {
@@ -333,7 +411,7 @@ body {
 }
 .doc .hl-lntd:last-child pre {
     padding: 14px 18px 14px 6px;
-    color: #1d2b24;
+    color: var(--fg-2);
 }
 .doc .hl-k,
 .doc .hl-kd,
@@ -376,6 +454,62 @@ body {
     color: #7a3fb4;
 }
 
+/* Code and alerts in the dark theme. */
+:root[data-theme='dark'] .doc .hl-k,
+:root[data-theme='dark'] .doc .hl-kd,
+:root[data-theme='dark'] .doc .hl-kn,
+:root[data-theme='dark'] .doc .hl-kr,
+:root[data-theme='dark'] .doc .hl-kt,
+:root[data-theme='dark'] .doc .hl-kc {
+    color: #ff9b8a;
+}
+:root[data-theme='dark'] .doc .hl-s,
+:root[data-theme='dark'] .doc .hl-s1,
+:root[data-theme='dark'] .doc .hl-s2,
+:root[data-theme='dark'] .doc .hl-sb,
+:root[data-theme='dark'] .doc .hl-sc,
+:root[data-theme='dark'] .doc .hl-se,
+:root[data-theme='dark'] .doc .hl-dl {
+    color: #8af2c0;
+}
+:root[data-theme='dark'] .doc .hl-nf,
+:root[data-theme='dark'] .doc .hl-fm,
+:root[data-theme='dark'] .doc .hl-nc,
+:root[data-theme='dark'] .doc .hl-nb {
+    color: #9cc9ff;
+}
+:root[data-theme='dark'] .doc .hl-m,
+:root[data-theme='dark'] .doc .hl-mi,
+:root[data-theme='dark'] .doc .hl-mf,
+:root[data-theme='dark'] .doc .hl-mh {
+    color: #f0c27a;
+}
+:root[data-theme='dark'] .doc .hl-c,
+:root[data-theme='dark'] .doc .hl-c1,
+:root[data-theme='dark'] .doc .hl-cm {
+    color: #6f8a7c;
+}
+:root[data-theme='dark'] .doc .hl-nt,
+:root[data-theme='dark'] .doc .hl-nd,
+:root[data-theme='dark'] .doc .hl-cp {
+    color: #c9a2f5;
+}
+:root[data-theme='dark'] .doc .alert {
+    --alert: #4493f8;
+}
+:root[data-theme='dark'] .doc .alert-tip {
+    --alert: var(--link);
+}
+:root[data-theme='dark'] .doc .alert-important {
+    --alert: #ab7df8;
+}
+:root[data-theme='dark'] .doc .alert-warning {
+    --alert: #d29922;
+}
+:root[data-theme='dark'] .doc .alert-caution {
+    --alert: #f85149;
+}
+
 /* A terminal block that runs npm shows its commands for npm, pnpm or bun: the one the reader picked. */
 .doc .pm-code {
     display: none;
@@ -394,21 +528,21 @@ body {
     border: 1px solid transparent;
     border-radius: 6px;
     background: none;
-    color: #6a7a72;
+    color: var(--muted);
     font-family: var(--font-mono);
     font-size: 12px;
     line-height: 1.4;
     cursor: pointer;
 }
 .doc .pm-tab:hover {
-    color: #1f2a24;
+    color: var(--fg);
 }
 :root:not([data-pm='pnpm']):not([data-pm='bun']) .doc .pm-tab[data-pm='npm'],
 :root[data-pm='pnpm'] .doc .pm-tab[data-pm='pnpm'],
 :root[data-pm='bun'] .doc .pm-tab[data-pm='bun'] {
-    border-color: #d5ded9;
-    background: #fff;
-    color: #1f2a24;
+    border-color: var(--line-2);
+    background: var(--surface);
+    color: var(--fg);
 }
 
 /* The bar of a code block: its language, and a button that copies the code. */
@@ -426,10 +560,10 @@ body {
     width: 28px;
     height: 28px;
     padding: 0;
-    border: 1px solid #d5ded9;
+    border: 1px solid var(--line-2);
     border-radius: 6px;
-    background: #fff;
-    color: #4c5c54;
+    background: var(--surface);
+    color: var(--fg-3);
     font-family: var(--font-mono);
     font-size: 12px;
     line-height: 1;
@@ -459,40 +593,40 @@ body {
     white-space: nowrap;
 }
 .copy-code:hover {
-    color: var(--color-ink);
-    border-color: #b8c7bf;
+    color: var(--fg);
+    border-color: var(--line-3);
 }
 .copy-code:focus-visible {
     outline: 2px solid var(--color-deep);
     outline-offset: 1px;
 }
 .copy-code.is-copied {
-    color: #0b6b42;
-    border-color: #9fd9bc;
-    background: #eaf8f1;
+    color: var(--link);
+    border-color: var(--tint-line);
+    background: var(--tint);
 }
 /* On the dark code windows of the home page. */
 .copy-code-dark {
     border-color: var(--color-line-dark);
-    background: #13241c;
+    background: var(--color-ink-2);
     color: #8fb3a1;
 }
 .copy-code-dark:hover {
     color: #d7efe3;
-    border-color: #2f5040;
+    border-color: var(--code-line);
 }
 .copy-code-dark:focus-visible {
     outline-color: var(--color-mint);
 }
 .copy-code-dark.is-copied {
     color: var(--color-mint);
-    border-color: #2f5040;
-    background: #13241c;
+    border-color: var(--code-line);
+    background: var(--color-ink-2);
 }
 
 /* The docs search: matches in the results. */
 .docs-search mark {
-    background: #d4f5e4;
+    background: var(--mark);
     color: inherit;
     border-radius: 2px;
 }

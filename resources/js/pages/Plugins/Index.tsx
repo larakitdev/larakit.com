@@ -18,17 +18,17 @@ export default function Index({ plugins }: { plugins: PluginCard[] }) {
     return (
         <Layout>
             <Head title="Plugins" />
-            <section className="grid-paper border-b border-[#dfe6e2]">
+            <section className="grid-paper border-b border-line">
                 <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-8 px-8 pt-20 pb-10">
                     <div className="flex max-w-[640px] flex-col gap-4">
                         <h1 className="m-0 text-[56px] leading-none font-semibold tracking-[-0.03em]">Plugins</h1>
-                        <p className="m-0 text-[17px] leading-relaxed text-[#44544c]">
+                        <p className="m-0 text-[17px] leading-relaxed text-fg-3">
                             Plugins add columns, fields, widgets, pages and looks. One plugin can serve Go and Rust,
                             because the browser side speaks the same protocol.
                         </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
-                        <label className="flex h-11 w-[300px] items-center gap-2.5 rounded-lg border-[1.5px] border-ink bg-white px-3.5">
+                        <label className="flex h-11 w-[300px] items-center gap-2.5 rounded-lg border-[1.5px] border-edge bg-surface px-3.5">
                             <svg
                                 aria-hidden="true"
                                 width="17"
@@ -53,15 +53,15 @@ export default function Index({ plugins }: { plugins: PluginCard[] }) {
                             type="button"
                             aria-pressed={aiOnly}
                             onClick={() => setAiOnly(!aiOnly)}
-                            className={`h-11 cursor-pointer rounded-lg border-[1.5px] border-ink px-4 font-mono text-xs font-semibold ${
-                                aiOnly ? 'bg-ink text-mint' : 'bg-white text-ink'
+                            className={`h-11 cursor-pointer rounded-lg border-[1.5px] border-edge px-4 font-mono text-xs font-semibold ${
+                                aiOnly ? 'bg-ink text-mint dark:bg-tint' : 'bg-surface text-fg'
                             }`}
                         >
                             AI-READY ONLY
                         </button>
                         <Link
                             href="/account"
-                            className="flex h-11 items-center rounded-lg bg-ink px-4 text-[15px] font-semibold text-white"
+                            className="flex h-11 items-center rounded-lg bg-fg px-4 text-[15px] font-semibold text-surface"
                         >
                             Send a plugin
                         </Link>
@@ -70,7 +70,7 @@ export default function Index({ plugins }: { plugins: PluginCard[] }) {
             </section>
 
             <main className="mx-auto max-w-[1280px] px-8 py-12">
-                <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_110px_90px] gap-4 border-b-2 border-ink px-4 pb-3 font-mono text-xs font-semibold text-[#5b6b63]">
+                <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_110px_90px] gap-4 border-b-2 border-edge px-4 pb-3 font-mono text-xs font-semibold text-muted">
                     <span>NAME</span>
                     <span>BRINGS</span>
                     <span>LANGUAGES</span>
@@ -81,29 +81,27 @@ export default function Index({ plugins }: { plugins: PluginCard[] }) {
                     <Link
                         key={p.slug}
                         href={`/plugins/${p.slug}`}
-                        className="grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_110px_90px] items-center gap-4 border-b border-[#dfe6e2] px-4 py-4 transition-colors hover:bg-[#eaf8f1]"
+                        className="grid grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_110px_90px] items-center gap-4 border-b border-line px-4 py-4 transition-colors hover:bg-tint"
                     >
                         <span className="flex min-w-0 flex-col gap-0.5">
                             <b className="text-base font-semibold">{p.name}</b>
-                            <span className="truncate text-sm text-[#5b6b63]">
+                            <span className="truncate text-sm text-muted">
                                 {p.summary} · by {p.author}
                             </span>
                         </span>
-                        <span className="text-sm text-[#44544c]">{p.brings || '—'}</span>
-                        <span className="font-mono text-xs text-[#44544c]">
-                            {p.languages.join(' · ').toUpperCase()}
-                        </span>
-                        <span>{p.aiReady ? <AiBadge /> : <span className="text-[#9fb5aa]">—</span>}</span>
+                        <span className="text-sm text-fg-3">{p.brings || '—'}</span>
+                        <span className="font-mono text-xs text-fg-3">{p.languages.join(' · ').toUpperCase()}</span>
+                        <span>{p.aiReady ? <AiBadge /> : <span className="text-faint">—</span>}</span>
                         <span className="text-right font-mono text-sm">{p.version || '—'}</span>
                     </Link>
                 ))}
                 {shown.length === 0 && (
-                    <p className="m-0 px-4 py-16 text-center text-[15px] text-[#5b6b63]">
+                    <p className="m-0 px-4 py-16 text-center text-[15px] text-muted">
                         {plugins.length === 0 ? 'No plugins are listed yet.' : 'No plugin matches the search.'}
                     </p>
                 )}
-                <p className="mt-8 text-sm text-[#5b6b63]">
-                    AI-ready plugins ship a skill: <code className="font-mono text-ink">npx larakit ai install</code>{' '}
+                <p className="mt-8 text-sm text-muted">
+                    AI-ready plugins ship a skill: <code className="font-mono text-fg">npx larakit ai install</code>{' '}
                     teaches your AI assistant how to use them.
                 </p>
             </main>
