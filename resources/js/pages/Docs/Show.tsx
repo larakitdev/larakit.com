@@ -6,7 +6,7 @@ import Search, { shortcutLabel } from '../../components/docs/Search';
 import { address, localeNames, words } from '../../components/docs/words';
 import type { Locale } from '../../components/docs/words';
 
-type Item = { title: string; page?: string; href?: string };
+type Item = { title: string; page?: string; href?: string; items?: Item[] };
 type Group = { name: string; items: Item[] | null };
 type Heading = { id: string; title: string; level: number };
 type Lang = 'go' | 'rust';
@@ -203,6 +203,71 @@ function SearchButton({ locale, onOpen, className = '' }: { locale: Locale; onOp
     );
 }
 
+const sectionKey = (group: Group) => `section:${group.name}`;
+const pageKey = (item: Item) => `page:${item.page ?? item.href ?? item.title}`;
+
+const holds = (item: Item, path: string): boolean =>
+    item.page === path || (item.items ?? []).some((child) => holds(child, path));
+
+/** The keys of the section and the page that hold the current page, so they open by themselves. */
+function trail(nav: Group[], path: string): string[] {
+    const keys: string[] = [];
+    for (const group of nav) {
+        for (const item of group.items ?? []) {
+            if (!holds(item, path)) continue;
+            keys.push(sectionKey(group));
+            if (item.items?.length) keys.push(pageKey(item));
+        }
+    }
+    return keys;
+}
+
+/** Where the menu keeps the sections a reader opened, for the rest of the visit. */
+const openedKey = 'larakit-docs-menu';
+
+function readOpened(): string[] {
+    try {
+        const saved: unknown = JSON.parse(sessionStorage.getItem(openedKey) ?? '[]');
+        return Array.isArray(saved) ? saved.filter((key): key is string => typeof key === 'string') : [];
+    } catch {
+        return [];
+    }
+}
+
+function saveOpened(keys: Set<string>) {
+    try {
+        sessionStorage.setItem(openedKey, JSON.stringify([...keys]));
+    } catch {
+        // Storage may be off; the menu then only forgets.
+    }
+}
+
+function Chevron({ open }: { open: boolean }) {
+    return (
+        <svg
+            aria-hidden="true"
+            viewBox="0 0 16 16"
+            className={`size-4 flex-none text-muted transition-transform duration-150 motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+        >
+            <path
+                d="m6 4 4 4-4 4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+const ring = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-link';
+
+/**
+ * The docs menu: each section is a row that opens and closes its pages, and a
+ * page with sub-pages opens and closes them the same way. The section and page
+ * that hold the current page open by themselves.
+ */
 function Nav({
     nav,
     locale,
@@ -210,31 +275,112 @@ function Nav({
     lang,
     path,
 }: { nav: Group[] } & Pick<Props, 'locale' | 'edition' | 'lang' | 'path'>) {
+    const base = useId();
+    const here = trail(nav, path);
+    const [open, setOpen] = useState(() => new Set(here));
+    const hereKey = here.join('\n');
+    useEffect(() => {
+        setOpen((prev) => {
+            const next = new Set([...prev, ...readOpened(), ...hereKey.split('\n').filter(Boolean)]);
+            saveOpened(next);
+            return next;
+        });
+    }, [hereKey]);
+
+    const toggle = (key: string) =>
+        setOpen((prev) => {
+            const next = new Set(prev);
+            if (!next.delete(key)) next.add(key);
+            saveOpened(next);
+            return next;
+        });
+
+    const link = (item: Item, size: string) =>
+        item.page !== undefined ? (
+            <Link
+                href={address(locale, edition, lang, item.page)}
+                aria-current={item.page === path ? 'page' : undefined}
+                className={`block min-w-0 flex-1 rounded-md px-3 py-1.5 ${size} ${ring} ${
+                    item.page === path ? 'bg-tint font-medium text-link' : 'text-fg-3 hover:text-fg'
+                }`}
+            >
+                {item.title}
+            </Link>
+        ) : (
+            <a
+                href={item.href}
+                className={`block min-w-0 flex-1 rounded-md px-3 py-1.5 text-fg-3 hover:text-fg ${size} ${ring}`}
+            >
+                {item.title} ↗
+            </a>
+        );
+
     return (
-        <nav aria-label={words[locale].docs} className="flex flex-col gap-5 text-[15px]">
-            {nav.map((group) => (
-                <div key={group.name} className="flex flex-col gap-0.5">
-                    <span className="pt-1 pb-1.5 font-semibold">{group.name}</span>
-                    {(group.items ?? []).map((item) =>
-                        item.page !== undefined ? (
-                            <Link
-                                key={item.title}
-                                href={address(locale, edition, lang, item.page)}
-                                aria-current={item.page === path ? 'page' : undefined}
-                                className={`rounded-md px-3 py-1.5 ${
-                                    item.page === path ? 'bg-tint font-medium text-link' : 'text-fg-3 hover:text-fg'
-                                }`}
-                            >
-                                {item.title}
-                            </Link>
-                        ) : (
-                            <a key={item.title} href={item.href} className="px-3 py-1.5 text-fg-3 hover:text-fg">
-                                {item.title} ↗
-                            </a>
-                        ),
-                    )}
-                </div>
-            ))}
+        <nav aria-label={words[locale].docs} className="flex flex-col gap-1 text-[15px]">
+            {nav.map((group, g) => {
+                const id = `${base}-${g}`;
+                const shown = open.has(sectionKey(group));
+                return (
+                    <div key={group.name}>
+                        <button
+                            type="button"
+                            aria-expanded={shown}
+                            aria-controls={id}
+                            onClick={() => toggle(sectionKey(group))}
+                            className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-3 py-2 text-left font-semibold hover:bg-surface-3 ${ring}`}
+                        >
+                            <span>{group.name}</span>
+                            <Chevron open={shown} />
+                        </button>
+                        <ul
+                            id={id}
+                            hidden={!shown}
+                            className={`m-0 mt-0.5 mb-2 list-none flex-col gap-0.5 p-0 pl-3 ${shown ? 'flex' : 'hidden'}`}
+                        >
+                            {(group.items ?? []).map((item, i) => {
+                                const children = item.items ?? [];
+                                if (children.length === 0) {
+                                    return (
+                                        <li key={item.title} className="flex">
+                                            {link(item, '')}
+                                        </li>
+                                    );
+                                }
+                                const subId = `${id}-${i}`;
+                                const subShown = open.has(pageKey(item));
+                                return (
+                                    <li key={item.title}>
+                                        <div className="flex items-center gap-0.5">
+                                            {link(item, '')}
+                                            <button
+                                                type="button"
+                                                aria-expanded={subShown}
+                                                aria-controls={subId}
+                                                aria-label={`${item.title}: ${words[locale].subPages}`}
+                                                onClick={() => toggle(pageKey(item))}
+                                                className={`flex size-8 flex-none cursor-pointer items-center justify-center rounded-md hover:bg-surface-3 ${ring}`}
+                                            >
+                                                <Chevron open={subShown} />
+                                            </button>
+                                        </div>
+                                        <ul
+                                            id={subId}
+                                            hidden={!subShown}
+                                            className={`m-0 mt-0.5 ml-3 list-none flex-col gap-0.5 border-l border-line p-0 pl-2 ${subShown ? 'flex' : 'hidden'}`}
+                                        >
+                                            {children.map((child) => (
+                                                <li key={child.title} className="flex">
+                                                    {link(child, 'text-[14px]')}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </div>
+                );
+            })}
         </nav>
     );
 }
