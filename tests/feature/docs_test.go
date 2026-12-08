@@ -34,6 +34,10 @@ func TestADocsPageShowsOneLanguage(t *testing.T) {
 			"edition": "0.2", "locale": "en", "path": "tables", "title": "Tables", "description": "",
 			"body": "# Tables\n", "created_at": now, "updated_at": now,
 		},
+		db.Values{
+			"edition": "0.2", "locale": "en", "path": "cli/overview", "title": "Command line", "description": "",
+			"body": "# Command line\n", "created_at": now, "updated_at": now,
+		},
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -53,6 +57,11 @@ func TestADocsPageShowsOneLanguage(t *testing.T) {
 	client.Get("/docs/0.2/go/install").AssertOK().AssertInertia("Docs/Show").
 		AssertProp("title", "Install").AssertProp("locale", "en")
 	client.Get("/docs/0.2/go/missing").AssertRedirect("/docs/0.2/go")
+	// A page that moved goes to its new address, for good, in every locale and from latest too.
+	client.WithoutRedirects().Get("/docs/0.2/go/cli").AssertStatus(301).AssertRedirect("/docs/0.2/go/cli/overview")
+	client.WithoutRedirects().Get("/tr/docs/0.2/rust/cli").AssertStatus(301).AssertRedirect("/tr/docs/0.2/rust/cli/overview")
+	client.Get("/docs/latest/go/cli").AssertRedirect("/docs/0.2/go/cli")
+	client.Get("/docs/0.2/go/cli/overview").AssertOK().AssertProp("title", "Command line")
 	client.Get("/docs/0.2/php/install").AssertNotFound()
 	client.Get("/docs/9.9/go/install").AssertNotFound()
 

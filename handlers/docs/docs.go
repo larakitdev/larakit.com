@@ -97,7 +97,13 @@ func Show(r *web.Request) *web.Response {
 	}
 	page, translated := pick(versions, locale)
 	if page == nil {
-		// A page that this edition doesn't have, such as after switching versions: go to its start.
+		// A page that moved goes to its new address; another page that this edition doesn't have,
+		// such as after switching versions, goes to the edition's start.
+		if moved, ok := docs.Moved[path]; ok {
+			res := web.Redirect(docs.URL(locale, name, lang, moved))
+			res.Status = http.StatusMovedPermanently
+			return res
+		}
 		if path != "" {
 			return to(r, locale, name, lang, "")
 		}

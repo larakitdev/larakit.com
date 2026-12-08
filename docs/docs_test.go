@@ -241,3 +241,15 @@ func TestTerminalBlocksShowEachPackageManager(t *testing.T) {
 		t.Fatalf("a block without npm got tabs:\n%s", p.HTML)
 	}
 }
+
+// A moved page goes straight to where it is now: no new address is an old one too.
+func TestMovedPagesGoStraightToTheirNewAddress(t *testing.T) {
+	for from, to := range Moved {
+		if to == "" || to == from {
+			t.Errorf("%q moves to %q", from, to)
+		}
+		if _, again := Moved[to]; again {
+			t.Errorf("%q moves to %q, which moves again", from, to)
+		}
+	}
+}
