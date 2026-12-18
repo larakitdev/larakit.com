@@ -33,10 +33,10 @@ func Posts() *larakit.Resource[models.Post] {
 		).
 		Empty("No posts yet", "Write the first one with New.").
 		Columns(
-			larakit.Text("title", "Title").Sortable().Searchable().Description("excerpt").Limit(70),
-			larakit.Badge("status", "Status").Colors(postColors).Labels(map[string]string{"draft": "Draft", "published": "Published"}),
-			larakit.Text("published_at", "Date").Date().Sortable().Placeholder("—"),
-			larakit.Text("updated_at", "Changed").Since().Sortable(),
+			larakit.TextColumn("title").Sortable().Searchable().Description("excerpt").Limit(70),
+			larakit.TextColumn("status").Badge().Colors(postColors).Labels(map[string]string{"draft": "Draft", "published": "Published"}),
+			larakit.TextColumn("published_at").Label("Date").Date().Sortable().Placeholder("—"),
+			larakit.TextColumn("updated_at").Label("Changed").Since().Sortable(),
 		).
 		DefaultSort("-updated_at").
 		Form(func(in models.PostInput, p *models.Post) {
@@ -47,16 +47,16 @@ func Posts() *larakit.Resource[models.Post] {
 			}
 		},
 			larakit.Section("Post",
-				larakit.TextInput("title", "Title").Required().Autofocus(),
-				larakit.TextInput("slug", "Address").Required().Prefix("larakit.com/blog/"),
-				larakit.Textarea("excerpt", "Summary").Rows(2).Helper("One or two sentences for the blog list and for search engines."),
+				larakit.TextInput("title").Required().Autofocus(),
+				larakit.TextInput("slug").Label("Address").Required().Prefix("larakit.com/blog/"),
+				larakit.Textarea("excerpt").Label("Summary").Rows(2).Helper("One or two sentences for the blog list and for search engines."),
 			).Icon("file").Span(2),
 			larakit.Section("Publishing",
-				larakit.ToggleButtons("status", "Status").Choices(postStatuses...).Colors(postColors).Soft(),
-				larakit.DateTimePicker("published_at", "Date").Helper("Empty: the moment you publish. A later date waits until then."),
+				larakit.ToggleButtons("status").Choices(postStatuses...).Colors(postColors).Soft(),
+				larakit.DateTimePicker("published_at").Label("Date").Helper("Empty: the moment you publish. A later date waits until then."),
 			).Icon("calendar").Span(1),
 			larakit.Section("Text",
-				larakit.MarkdownEditor("body", ""),
+				larakit.MarkdownEditor("body").Label(""),
 			).Icon("edit").SpanFull(),
 		).
 		FormColumns(3).
@@ -68,27 +68,27 @@ func Pages() *larakit.Resource[models.Page] {
 	return larakit.For[models.Page]("pages", "Pages").Icon("book").Group("Content").
 		Empty("No pages yet", "Pages such as /brand or /sponsors are written here.").
 		Columns(
-			larakit.Text("title", "Title").Sortable().Searchable(),
-			larakit.Text("slug", "Address").Prefix("/"),
-			larakit.Bool("published", "Published"),
-			larakit.Bool("in_footer", "In footer"),
-			larakit.Text("updated_at", "Changed").Since().Sortable(),
+			larakit.TextColumn("title").Sortable().Searchable(),
+			larakit.TextColumn("slug").Label("Address").Prefix("/"),
+			larakit.IconColumn("published"),
+			larakit.IconColumn("in_footer"),
+			larakit.TextColumn("updated_at").Label("Changed").Since().Sortable(),
 		).
 		DefaultSort("title").
 		Form(func(in models.PageInput, p *models.Page) {
 			p.Title, p.Slug, p.Body, p.InFooter, p.Published = in.Title, in.Slug, in.Body, in.InFooter, in.Published
 		},
 			larakit.Section("Page",
-				larakit.TextInput("title", "Title").Required().Autofocus(),
-				larakit.TextInput("slug", "Address").Required().Prefix("larakit.com/").
+				larakit.TextInput("title").Required().Autofocus(),
+				larakit.TextInput("slug").Label("Address").Required().Prefix("larakit.com/").
 					Helper("Not one of the site's own addresses, such as docs, plugins or blog."),
 			).Icon("book").Span(2),
 			larakit.Section("Publishing",
-				larakit.Toggle("published", "Published").OnColor("success"),
-				larakit.Toggle("in_footer", "Link in the footer"),
+				larakit.Toggle("published").OnColor("success"),
+				larakit.Toggle("in_footer").Label("Link in the footer"),
 			).Icon("globe").Span(1),
 			larakit.Section("Text",
-				larakit.MarkdownEditor("body", ""),
+				larakit.MarkdownEditor("body").Label(""),
 			).Icon("edit").SpanFull(),
 		).
 		FormColumns(3).
@@ -112,15 +112,15 @@ func Settings() *larakit.Page {
 		Description("What the home page says, and the notice on top of every page.").
 		Form(larakit.NewPageForm(load, save,
 			larakit.Section("Home page",
-				larakit.TextInput("hero_title", "Title").Required(),
-				larakit.Textarea("hero_text", "Text").Rows(3).Required(),
+				larakit.TextInput("hero_title").Label("Title").Required(),
+				larakit.Textarea("hero_text").Label("Text").Rows(3).Required(),
 			).Icon("home").Description("The big title and the sentence under it."),
 			larakit.Section("Notice",
-				larakit.TextInput("notice", "Text").Helper("Shown on top of every page. Leave empty for none."),
-				larakit.TextInput("notice_url", "Link").Placeholder("https://… or /blog/…"),
+				larakit.TextInput("notice").Label("Text").Helper("Shown on top of every page. Leave empty for none."),
+				larakit.TextInput("notice_url").Label("Link").Placeholder("https://… or /blog/…"),
 			).Icon("bell").Description("A green bar on top of every page, such as for a release."),
 			larakit.Section("Plugin directory",
-				larakit.Toggle("submissions_open", "Developers can send plugins").OnColor("success"),
+				larakit.Toggle("submissions_open").Label("Developers can send plugins").OnColor("success"),
 			).Icon("package"),
 		))
 }
