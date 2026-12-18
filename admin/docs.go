@@ -17,9 +17,9 @@ import (
 func Editions() *larakit.Resource[models.DocEdition] {
 	return larakit.For[models.DocEdition]("editions", "Docs").Icon("book").Group("Content").
 		Columns(
-			larakit.Text("name", "Edition"),
-			larakit.Badge("ref", "Read from").Colors(map[string]string{"main": "warning"}),
-			larakit.Text("updated_at", "Read").Since(),
+			larakit.TextColumn("name").Label("Edition"),
+			larakit.TextColumn("ref").Label("Read from").Badge().Colors(map[string]string{"main": "warning"}),
+			larakit.TextColumn("updated_at").Label("Read").Since(),
 		).
 		Query(func(_ context.Context, q *model.Builder[models.DocEdition]) *model.Builder[models.DocEdition] {
 			return q.OrderBy("position")

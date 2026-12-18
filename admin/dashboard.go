@@ -22,17 +22,17 @@ func Dashboard() []*larakit.Widget {
 			func(_ context.Context, q *model.Builder[models.Plugin]) *model.Builder[models.Plugin] {
 				return q.WhereEq("status", "pending").OrderBy("created_at")
 			},
-			larakit.Text("name", "Plugin").Description("summary").Limit(50),
-			larakit.Text("author", "Developer"),
-			larakit.Text("created_at", "Sent").Since(),
+			larakit.TextColumn("name").Label("Plugin").Description("summary").Limit(50),
+			larakit.TextColumn("author").Label("Developer"),
+			larakit.TextColumn("created_at").Label("Sent").Since(),
 		).Screen("catalog").Empty("Nothing waits for review."),
 		larakit.List("newest", "Newest developers", 6,
 			func(_ context.Context, q *model.Builder[models.User]) *model.Builder[models.User] {
 				return q.WhereNotNull("provider_id").OrderByDesc("created_at")
 			},
-			larakit.Image("avatar", "").Round().Size(28),
-			larakit.Text("name", "Developer").Description("github_login"),
-			larakit.Text("created_at", "Joined").Since(),
+			larakit.ImageColumn("avatar").Label("").Round().Size(28),
+			larakit.TextColumn("name").Label("Developer").Description("github_login"),
+			larakit.TextColumn("created_at").Label("Joined").Since(),
 		).Screen("developers").Empty("Nobody has signed in with GitHub yet."),
 	}
 }

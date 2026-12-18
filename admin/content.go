@@ -33,10 +33,10 @@ func Posts() *larakit.Resource[models.Post] {
 		).
 		Empty("No posts yet", "Write the first one with New.").
 		Columns(
-			larakit.Text("title", "Title").Sortable().Searchable().Description("excerpt").Limit(70),
-			larakit.Badge("status", "Status").Colors(postColors).Labels(map[string]string{"draft": "Draft", "published": "Published"}),
-			larakit.Text("published_at", "Date").Date().Sortable().Placeholder("—"),
-			larakit.Text("updated_at", "Changed").Since().Sortable(),
+			larakit.TextColumn("title").Sortable().Searchable().Description("excerpt").Limit(70),
+			larakit.TextColumn("status").Badge().Colors(postColors).Labels(map[string]string{"draft": "Draft", "published": "Published"}),
+			larakit.TextColumn("published_at").Label("Date").Date().Sortable().Placeholder("—"),
+			larakit.TextColumn("updated_at").Label("Changed").Since().Sortable(),
 		).
 		DefaultSort("-updated_at").
 		Form(func(in models.PostInput, p *models.Post) {
@@ -68,11 +68,11 @@ func Pages() *larakit.Resource[models.Page] {
 	return larakit.For[models.Page]("pages", "Pages").Icon("book").Group("Content").
 		Empty("No pages yet", "Pages such as /brand or /sponsors are written here.").
 		Columns(
-			larakit.Text("title", "Title").Sortable().Searchable(),
-			larakit.Text("slug", "Address").Prefix("/"),
-			larakit.Bool("published", "Published"),
-			larakit.Bool("in_footer", "In footer"),
-			larakit.Text("updated_at", "Changed").Since().Sortable(),
+			larakit.TextColumn("title").Sortable().Searchable(),
+			larakit.TextColumn("slug").Label("Address").Prefix("/"),
+			larakit.IconColumn("published"),
+			larakit.IconColumn("in_footer"),
+			larakit.TextColumn("updated_at").Label("Changed").Since().Sortable(),
 		).
 		DefaultSort("title").
 		Form(func(in models.PageInput, p *models.Page) {

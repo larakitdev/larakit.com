@@ -26,12 +26,12 @@ func Developers() *larakit.Resource[models.User] {
 				Query(func(_ context.Context, q users) users { return q.WhereNotNull("banned_at") }),
 		).
 		Columns(
-			larakit.Image("avatar", "").Round().Size(32),
-			larakit.Text("name", "Developer").Sortable().Searchable().Description("github_login"),
-			larakit.Text("email", "Email").Searchable().Copyable().Icon("mail"),
-			larakit.Bool("is_admin", "Team").Center(),
-			larakit.Text("banned_at", "Banned").Since().Placeholder("—"),
-			larakit.Text("created_at", "Joined").Since().Sortable(),
+			larakit.ImageColumn("avatar").Label("").Round().Size(32),
+			larakit.TextColumn("name").Label("Developer").Sortable().Searchable().Description("github_login"),
+			larakit.TextColumn("email").Searchable().Copyable().Icon("mail"),
+			larakit.IconColumn("is_admin").Label("Team").Center(),
+			larakit.TextColumn("banned_at").Label("Banned").Since().Placeholder("—"),
+			larakit.TextColumn("created_at").Label("Joined").Since().Sortable(),
 		).
 		DefaultSort("-created_at").
 		Empty("No developers yet", "Developers appear here after they sign in with GitHub on larakit.com/account.").
@@ -90,10 +90,10 @@ func Team() *larakit.Resource[models.User] {
 			return q.WhereEq("is_admin", true)
 		}).
 		Columns(
-			larakit.Image("avatar", "").Round().Size(32),
-			larakit.Text("name", "Name").Sortable().Searchable(),
-			larakit.Text("email", "Email").Searchable().Copyable(),
-			larakit.Text("created_at", "Since").Date().Sortable(),
+			larakit.ImageColumn("avatar").Label("").Round().Size(32),
+			larakit.TextColumn("name").Sortable().Searchable(),
+			larakit.TextColumn("email").Searchable().Copyable(),
+			larakit.TextColumn("created_at").Label("Since").Date().Sortable(),
 		).
 		DefaultSort("name").
 		Actions(

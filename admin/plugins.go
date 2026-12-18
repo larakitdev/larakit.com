@@ -51,14 +51,14 @@ func Plugins() *larakit.Resource[models.Plugin] {
 			larakit.NewTab[models.Plugin]("all", "All").Icon("list"),
 		).
 		Columns(
-			larakit.Text("name", "Plugin").Sortable().Searchable().Description("summary").Limit(60),
-			larakit.Image("user.avatar", "").Round().Size(28),
-			larakit.Text("author", "Developer").Sortable().Searchable().Description("user.email"),
-			larakit.Text("brings", "Brings").Placeholder("—").Limit(40).Toggleable(),
-			larakit.Bool("ai_ready", "AI-ready").Center(),
-			larakit.Text("version", "Version").Placeholder("—").Prefix("v"),
-			larakit.Badge("status", "Status").Sortable().Colors(pluginColors).Labels(pluginLabels),
-			larakit.Text("created_at", "Sent").Since().Sortable(),
+			larakit.TextColumn("name").Label("Plugin").Sortable().Searchable().Description("summary").Limit(60),
+			larakit.ImageColumn("user.avatar").Label("").Round().Size(28),
+			larakit.TextColumn("author").Label("Developer").Sortable().Searchable().Description("user.email"),
+			larakit.TextColumn("brings").Placeholder("—").Limit(40).Toggleable(),
+			larakit.IconColumn("ai_ready").Label("AI-ready").Center(),
+			larakit.TextColumn("version").Placeholder("—").Prefix("v"),
+			larakit.TextColumn("status").Badge().Sortable().Colors(pluginColors).Labels(pluginLabels),
+			larakit.TextColumn("created_at").Label("Sent").Since().Sortable(),
 		).
 		DefaultSort("-created_at").
 		Empty("No plugins here", "Developers send plugins from larakit.com/account.").
@@ -159,10 +159,10 @@ func Plugins() *larakit.Resource[models.Plugin] {
 func developerPlugins() *larakit.Resource[models.Plugin] {
 	return larakit.For[models.Plugin]("developer-plugins", "Plugins").
 		Columns(
-			larakit.Text("name", "Plugin").Description("summary").Limit(60),
-			larakit.Text("version", "Version").Placeholder("—").Prefix("v"),
-			larakit.Badge("status", "Status").Colors(pluginColors).Labels(pluginLabels),
-			larakit.Text("created_at", "Sent").Since().Sortable(),
+			larakit.TextColumn("name").Label("Plugin").Description("summary").Limit(60),
+			larakit.TextColumn("version").Placeholder("—").Prefix("v"),
+			larakit.TextColumn("status").Badge().Colors(pluginColors).Labels(pluginLabels),
+			larakit.TextColumn("created_at").Label("Sent").Since().Sortable(),
 		).
 		DefaultSort("-created_at").
 		Empty("No plugins yet", "They have not sent a plugin.")
