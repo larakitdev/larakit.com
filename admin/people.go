@@ -37,13 +37,13 @@ func Developers() *larakit.Resource[models.User] {
 		Empty("No developers yet", "Developers appear here after they sign in with GitHub on larakit.com/account.").
 		Infolist(
 			larakit.Section("Profile",
-				larakit.ImageEntry("avatar", "").Round().Size(64),
-				larakit.TextEntry("name", "Name"),
-				larakit.TextEntry("github_login", "GitHub").Icon("user").Copyable(),
-				larakit.TextEntry("email", "Email").Icon("mail").Copyable(),
-				larakit.TextEntry("created_at", "Joined").DateTime(),
-				larakit.BoolEntry("is_admin", "On the team").TrueIcon("shield").FalseIcon("x"),
-				larakit.TextEntry("banned_at", "Banned").DateTime().Placeholder("No"),
+				larakit.ImageEntry("avatar").Label("").Round().Size(64),
+				larakit.TextEntry("name"),
+				larakit.TextEntry("github_login").Label("GitHub").Icon("user").Copyable(),
+				larakit.TextEntry("email").Icon("mail").Copyable(),
+				larakit.TextEntry("created_at").Label("Joined").DateTime(),
+				larakit.BoolEntry("is_admin").Label("On the team").TrueIcon("shield").FalseIcon("x"),
+				larakit.TextEntry("banned_at").Label("Banned").DateTime().Placeholder("No"),
 			).Icon("user").Columns(3),
 		).
 		Relations(
