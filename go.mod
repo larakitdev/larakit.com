@@ -6,9 +6,9 @@ ignore ./node_modules
 
 require (
 	github.com/alecthomas/chroma/v2 v2.27.0
-	github.com/larakitdev/larakit-go v0.5.4
+	github.com/larakitdev/larakit-go v0.6.1
 	github.com/yuin/goldmark v1.8.7
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 )
 
 require (
@@ -43,7 +43,7 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.1 // indirect
 	go.uber.org/atomic v1.12.0 // indirect
 	golang.org/x/crypto v0.60.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/term v0.48.0 // indirect
