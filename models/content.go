@@ -83,8 +83,8 @@ type SiteSettings struct {
 // DefaultSettings are the words the site starts with.
 var DefaultSettings = SiteSettings{
 	HeroTitle: "Admin panels for Laravel.",
-	HeroText: "Describe tables, forms, actions and dashboards in Go or Rust. Larakit ships the UI inside the " +
-		"package, so there is no Node and no build step in your project.",
+	HeroText: "Describe tables, forms, actions and dashboards in Go or Rust. Larakit draws the panel in " +
+		"your app's own React frontend, so you can change any part of it.",
 	SubmissionsOpen: true,
 }
 
