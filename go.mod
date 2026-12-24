@@ -6,9 +6,9 @@ ignore ./node_modules
 
 require (
 	github.com/alecthomas/chroma/v2 v2.27.0
-	github.com/larakitdev/larakit-go v0.6.3
+	github.com/larakitdev/larakit-go v0.6.4
 	github.com/yuin/goldmark v1.8.7
-	go.laravel.com v0.4.0
+	go.laravel.com v0.5.0
 )
 
 require (
